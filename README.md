@@ -283,8 +283,21 @@ spouští:
 - `cargo fmt --check`, clippy pro obě varianty buildu a rustdoc, vše bez varování;
 - výchozí testy na Linuxu i Windows s modely staženými přes `tools/fetch_models.sh`
   (uložené v cache);
-- přísný test shody s ONNX Runtime 1.25.1 z Python wheelu;
+- přísný test shody: na runneru nejdřív vygeneruje reference upstreamovým TuzkaOCR
+  (verze z `tools/requirements-fixtures.txt`) a pak port porovná s ONNX Runtime 1.25.1
+  z Python wheelu. Na procesoru stejné třídy, jako je ten, na kterém vznikly commitnuté
+  reference, navíc ověří, že se z generátorů vytvoří znovu bajt po bajtu;
 - překlad s nejnižší podporovanou verzí Rustu (`rust-version`).
+
+**Reference závisí na procesoru.** Commitnuté reference vznikly na x86-64 s AVX2, bez
+AVX-512 a VNNI. Na procesorech s AVX-512 nebo VNNI vybírá ONNX Runtime jiná jádra, i pro
+int8 operace kvantovaných modelů. Stejné výřezy pak dají v Pythonu i v portu jiný text,
+na referenčních stránkách s chybovostí až v jednotkách procent (u stránky s prosvítáním
+bez potlačení i víc). Tolerantní testy proto na takovém procesoru porovnají text jen hrubě
+(do 50 %) a dál přesně kontrolují strukturu: polohy řádků z layoutu, úhly a metody
+orientace, počty řádků, předzpracování a nastavení balíčků. Přísný test na takovém stroji
+vyžaduje reference vygenerované na něm (postup níže). Detekci přebije
+`TUZKA_REFERENCE_CPU=1` nebo `0`.
 
 ### Referenční data
 
@@ -317,7 +330,8 @@ spouští:
 ```bash
 UPSTREAM="tuzkaocr @ git+https://github.com/moravianlibrary/TuzkaOCR@$(cut -d' ' -f1 tools/upstream.txt)"
 for script in gen_fixtures gen_layout_fixtures gen_pipeline_fixtures gen_output_fixtures gen_pack_fixtures gen_cv_fixtures; do
-    uv run --no-project --python 3.12 --with "$UPSTREAM" python tools/$script.py
+    uv run --no-project --python 3.12 --with-requirements tools/requirements-fixtures.txt \
+        --with "$UPSTREAM" python tools/$script.py
 done
 ```
 

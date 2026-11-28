@@ -588,7 +588,10 @@ fn orientation_pages() {
             if !exact.is_empty() {
                 failures.push(format!("{name}: {exact}"));
             }
-        } else if page.orientation.angle != want.angle || page.orientation.method != want.method || cer > 0.01 {
+        } else if page.orientation.angle != want.angle
+            || page.orientation.method != want.method
+            || cer > common::cpu_tolerance(0.01)
+        {
             failures.push(format!(
                 "{name}: úhel {} ({:?}) vs {want:?}, CER {cer:.4}",
                 page.orientation.angle, page.orientation.method

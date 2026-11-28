@@ -71,7 +71,7 @@ _DROP = object()
 
 
 def files_for(m, extra=()) -> dict:
-    names = {"rec.onnx", "vocab.json", *extra}
+    names = sorted({"rec.onnx", "vocab.json", *extra})
     return {n: FILES[n] for n in names}
 
 
@@ -188,8 +188,12 @@ def write_tpacks() -> None:
                 if isinstance(item, zipfile.ZipInfo):
                     z.writestr(item, b"x")
                 else:
+                    # Pevný čas a práva jako u writestr(název), aby archivy byly reprodukovatelné.
                     n, data = item
-                    z.writestr(n, data.encode() if isinstance(data, str) else data)
+                    info = zipfile.ZipInfo(n, date_time=(2026, 1, 1, 0, 0, 0))
+                    info.compress_type = method
+                    info.external_attr = (0o40775 << 16 | 0x10) if n.endswith("/") else (0o600 << 16)
+                    z.writestr(info, data.encode() if isinstance(data, str) else data)
         return path
 
     make("tpack-stored.tpack", good.items())

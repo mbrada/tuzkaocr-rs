@@ -11,6 +11,39 @@ pub fn fixtures_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
 }
 
+/// Mez tolerantního porovnání s referencemi na procesoru jiné třídy (jen hrubá kontrola).
+pub const OTHER_CPU_LIMIT: f64 = 0.5;
+
+/// Jde o procesor stejné třídy, na jaké vznikly reference (x86-64 s AVX2, bez AVX-512 a VNNI)?
+///
+/// Na procesorech s AVX-512 nebo VNNI vybírá ONNX Runtime jiná jádra (i pro int8), takže
+/// kvantované modely počítají nepatrně jinak – v Pythonu stejně – a přečtený text se liší
+/// v jednotkách procent. `TUZKA_REFERENCE_CPU=1` nebo `0` detekci přebije, např. po
+/// přegenerování referencí na tomto stroji.
+pub fn reference_cpu() -> bool {
+    match std::env::var("TUZKA_REFERENCE_CPU").as_deref() {
+        Ok("1") => return true,
+        Ok("0") => return false,
+        _ => {}
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        !(std::arch::is_x86_feature_detected!("avx512f")
+            || std::arch::is_x86_feature_detected!("avx512vnni")
+            || std::arch::is_x86_feature_detected!("avxvnni"))
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
+}
+
+/// Mez tolerantního testu výchozího buildu: `limit` na procesoru třídy referencí, jinde
+/// jen hrubá kontrola [`OTHER_CPU_LIMIT`] (struktura výsledku se kontroluje dál přesně).
+pub fn cpu_tolerance(limit: f64) -> f64 {
+    if reference_cpu() { limit } else { limit.max(OTHER_CPU_LIMIT) }
+}
+
 /// Načte PNG jako `Mat<u8>`: šedotónové jako 1 kanál, barevné v pořadí BGR (jako cv2.imread).
 pub fn load_png_u8(path: &Path) -> Mat<u8> {
     let img = image::open(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));

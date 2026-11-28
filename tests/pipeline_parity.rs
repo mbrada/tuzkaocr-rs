@@ -232,11 +232,12 @@ fn check_pages(variants: bool, domain: Option<Domain>) {
         if page.preprocessing != pre {
             exact = format!("předzpracování {:?} vs {pre:?}", page.preprocessing);
         }
+        let line_count = page.line_count();
+        let ref_lines =
+            v["blocks"].as_array().unwrap().iter().map(|b| b["lines"].as_array().unwrap().len()).sum::<usize>();
         eprintln!(
-            "{}: {} řádků (ref {}), CER {:.3} %{}",
+            "{}: {line_count} řádků (ref {ref_lines}), CER {:.3} %{}",
             case.label(),
-            page.line_count(),
-            v["blocks"].as_array().unwrap().iter().map(|b| b["lines"].as_array().unwrap().len()).sum::<usize>(),
             cer * 100.0,
             if exact.is_empty() { ", přesně".to_string() } else { format!(", první rozdíl: {exact}") }
         );
@@ -244,8 +245,12 @@ fn check_pages(variants: bool, domain: Option<Domain>) {
             if !exact.is_empty() {
                 failures.push(format!("{}: {exact}", case.label()));
             }
-        } else if cer > 0.01 || page.preprocessing != pre {
-            failures.push(format!("{}: CER {cer:.4}, předzpracování {:?}", case.label(), page.preprocessing));
+        } else if cer > common::cpu_tolerance(0.01) || page.preprocessing != pre || line_count != ref_lines {
+            failures.push(format!(
+                "{}: CER {cer:.4}, {line_count} řádků (ref {ref_lines}), předzpracování {:?}",
+                case.label(),
+                page.preprocessing
+            ));
         }
     }
     assert!(failures.is_empty(), "{failures:#?}");

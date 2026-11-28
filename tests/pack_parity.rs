@@ -340,7 +340,7 @@ fn pack_settings_and_pages() {
         let pxml = crc(proc.page_xml(&page, &opts).unwrap());
         let exact = text == exp_text && alto == case["alto_ndk"] && pxml == case["page_xml"];
         eprintln!("{name}: CER {:.3} %, {}", cer * 100.0, if exact { "přesně" } else { "XML nebo text se liší" });
-        if (STRICT && !exact) || cer > 0.01 {
+        if (STRICT && !exact) || cer > common::cpu_tolerance(0.01) {
             failures.push(format!(
                 "{name}: CER {cer:.4}, ALTO {alto} vs {}, PAGE {pxml} vs {}",
                 case["alto_ndk"], case["page_xml"]

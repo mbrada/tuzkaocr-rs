@@ -9,7 +9,10 @@
 //!   verze). Pak musí sedět text, slova, argmax v každém kroku a pravděpodobnosti na 1e-5.
 //! - **tolerantní** (výchozí `download-binaries`): jiné sestavení ONNX Runtime počítá
 //!   kvantizované modely nepatrně jinak a page-style model `rec-I` to zesiluje.
-//!   Hlídá se chybovost na znak a podíl rozdílných kroků.
+//!   Hlídá se chybovost na znak a podíl rozdílných kroků; na procesoru jiné třídy, než na
+//!   jaké vznikly reference (AVX-512, VNNI), jen hrubě (`common::cpu_tolerance`).
+
+mod common;
 
 use std::path::{Path, PathBuf};
 
@@ -183,8 +186,12 @@ fn check_domain(domain: &str) {
         assert!(stats.max_pmax_diff < STRICT_PROB_TOLERANCE, "{domain}: odchylka pmax {}", stats.max_pmax_diff);
         assert!(stats.max_style_diff < STRICT_PROB_TOLERANCE, "{domain}: odchylka stylu {}", stats.max_style_diff);
     } else {
-        assert!(cer <= LOOSE_MAX_CER, "{domain}: CER {:.3} % proti upstreamu", cer * 100.0);
-        assert!(argmax_rate <= LOOSE_MAX_ARGMAX_RATE, "{domain}: jiný argmax v {:.3} % kroků", argmax_rate * 100.0);
+        assert!(cer <= common::cpu_tolerance(LOOSE_MAX_CER), "{domain}: CER {:.3} % proti upstreamu", cer * 100.0);
+        assert!(
+            argmax_rate <= common::cpu_tolerance(LOOSE_MAX_ARGMAX_RATE),
+            "{domain}: jiný argmax v {:.3} % kroků",
+            argmax_rate * 100.0
+        );
     }
 }
 

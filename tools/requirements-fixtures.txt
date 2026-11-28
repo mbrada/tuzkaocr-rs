@@ -1,0 +1,8 @@
+# Prostředí pro generování referencí (tools/gen_*.py) a přísný test shody v CI.
+# Stejné verze, s jakými vznikly commitnuté reference; upstream TuzkaOCR se instaluje
+# zvlášť z revize v tools/upstream.txt (viz README).
+numpy==2.5.5
+onnxruntime==1.25.1
+opencv-python-headless==4.10.0.84
+pillow==13.0.0
+scipy==1.18.1

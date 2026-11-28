@@ -60,6 +60,8 @@ from tuzkaocr.pipeline import PageProcessor, _blocks_to_text
 
 FIXED_TIME = _dt.datetime(2026, 1, 2, 3, 4, 5, 123456, tzinfo=_dt.timezone.utc)
 DPI = 300
+# Stránka, u které se navíc zkouší metadata ALTO/PAGE (agentura, písmo, šířka, jazyk).
+META_CASE = "handwritten/synth-dejavu-2col"
 
 
 class _FixedDatetime(_dt.datetime):
@@ -739,7 +741,6 @@ def main() -> None:
 
     base = Config(orientation="off", role_classifier=False, line_workers=1, ocr_threads=4,
                   device="cpu")
-    first = True
     for case_dir in sorted(p for p in args.pipeline.iterdir() if p.is_dir()):
         name = case_dir.name
         if name in VARIANTS:
@@ -754,8 +755,7 @@ def main() -> None:
                 continue
             proc = proc or PageProcessor(cfg)
             _case(proc, cfg, src, args.pages, args.out / name / src.name,
-                  args.dump / name if args.dump else None, extra_meta=first)
-            first = False
+                  args.dump / name if args.dump else None, extra_meta=f"{name}/{src.stem}" == META_CASE)
         _run_cache.clear()
     if not args.skip_orientation:
         for name in ORIENTATION_CASES:
