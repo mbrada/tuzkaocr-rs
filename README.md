@@ -14,12 +14,13 @@ Port sleduje upstream na revizi uvedené v [`tools/upstream.txt`](tools/upstream
 | Rozpoznávání řádků (`ocr/recognizer.py`): plain i page-style modely, greedy CTC, slova a confidence | ✅ hotovo, ověřeno proti Pythonu |
 | Detekce layoutu (`layout/detector.py`, `postprocess.py`, `reading_order.py`, `large_text.py`, `textsize.py`): řádky, regiony, linky, velký text, dvojstrany, pořadí čtení | ✅ hotovo, se stejným ONNX Runtime bitově shodné s Pythonem |
 | Pipeline stránky (`pipeline.py`): narovnané výřezy řádků, velký text, kontrast (`off`/`on`/`auto`/`line`), potlačení prosvítání (`showthrough.py`), bloky, řádky a slova se souřadnicemi a jistotou, prostý text | ✅ hotovo, se stejným ONNX Runtime bitově shodné s Pythonem |
-| Orientace stránky, role bloků, detekce jazyka | ⏳ další krok |
-| Výstup ALTO / PAGE XML, doménové balíčky | ⏳ |
+| Orientace stránky (`orientation.py`, zkušební rozpoznání a dodatečná kontrola v `pipeline.py`), role řádků (`layout/role.py`), detekce jazyka (`lang.py`) | ✅ hotovo, se stejným ONNX Runtime bitově shodné s Pythonem |
+| Výstup ALTO 4.4 (profily NDK a základní, `alto.py`) a PAGE XML (`pagexml.py`), rozlišení z obrázku (`images.py`) | ✅ hotovo, XML znak po znaku shodné s Pythonem |
+| Doménové balíčky (`domains.py`: `domain.json`, `.tpack`) | ⏳ |
 
 ## Použití
 
-Celá stránka (layout, výřezy řádků, rozpoznání, potlačení prosvítání):
+Celá stránka (orientace, layout, výřezy řádků, rozpoznání, potlačení prosvítání, role):
 
 ```rust
 use tuzka_engine::{Domain, PageProcessor, cv};
@@ -49,8 +50,44 @@ PNG a TIFF (i 16bitové) dává bitově stejně jako OpenCV. JPEG dekóduje crat
 libjpeg-turbo v OpenCV (pixely se liší nejvýš o 1), takže se text může lišit v ojedinělých
 znacích. Kdo potřebuje přesnou shodu i u JPEG, může dekódovat sám a předat `Mat` v pořadí BGR.
 
-Orientaci stránky (upstream `orientation=auto`) a role bloků port zatím nemá; upstream je má
-ve výchozím nastavení vypnuté.
+Orientace, role a výstup ALTO / PAGE XML:
+
+```rust
+use tuzka_engine::{AltoProfile, Domain, OrientationMode, PageProcessor, XmlOptions, cv};
+
+let mut engine = PageProcessor::for_domain("models", Domain::Print)?;
+engine.options_mut().orientation = OrientationMode::Auto; // orient-A.onnx + zkušební rozpoznání
+engine.options_mut().roles = true;                        // role-H5.onnx
+let page = engine.process(&cv::color::read_bgr("strana_0012.tif")?)?;
+println!("otočeno o {}° ({:?})", page.orientation.angle, page.orientation.method);
+
+let opts = XmlOptions::for_file("strana_0012.tif"); // název, DPI z obrázku, PHYSICAL_IMG_NR 12
+std::fs::write("strana_0012.alto.xml", engine.alto(&page, &opts)?)?;
+std::fs::write("strana_0012.page.xml", engine.page_xml(&page, &opts)?)?;
+let basic = XmlOptions { profile: AltoProfile::Basic, ..opts };
+std::fs::write("strana_0012.basic.xml", engine.alto(&page, &basic)?)?;
+```
+
+Volby odpovídají proměnným `TUZKAOCR_*` upstreamu a mají stejné výchozí hodnoty: orientace
+a role jsou vypnuté, `orientation_threshold` 0,9, zkušební rozpoznání zapnuté, dodatečná
+kontrola vypnutá. Modely orientace, rolí a jazyka (`orient-A.onnx`, `role-H5.onnx`,
+`lang-A-v1.npz`) se načtou z adresáře modelů až při prvním použití; jdou předat i hotové
+(`set_orientation_classifier` atd.). U otočené stránky jsou souřadnice ve výsledku
+v původním obrázku, obdélník řádku ve vzpřímené stránce je v `Line::upright_bbox` a bloky
+mají `rotation` (ALTO `ROTATION`).
+
+`engine.alto` a `engine.page_xml` doplní názvy modelů a jazyk: bez `XmlOptions::language` ho
+určí detektor jazyka z textu stránky (čeština, slovenština, němčina, angličtina, polština,
+latina; u krátkých textů a jiných jazyků nic). Čistě převod bez modelů dělají
+`output::alto::build_alto` a `output::pagexml::build_page_xml`. Profil NDK obsahuje styly
+písma (s rozlišením z obrázku nebo `XmlOptions::dpi`), jistoty slov a znaků, dělení slov
+na konci řádku (`HYP`, `SUBS_CONTENT`), okraje stránky s živým záhlavím a zápatím podle rolí
+a záznam o předzpracování. Jako verzi software uvádí výstup verzi upstreamu, se kterou je
+port shodný (`TuzkaOCR 1.11.1`); změnit ji jde přes `engine.software_mut()`.
+
+Upstream při zpracování souboru dává klasifikátoru orientace obrázek načtený rovnou
+v šedi (`cv2.IMREAD_GRAYSCALE`), port převádí načtenou stránku (`cvtColor`). U barevných
+JPEG a PNG se tak vstup klasifikátoru může nepatrně lišit; u šedotónových obrázků je stejný.
 
 Detekce layoutu (souřadnice jsou v pixelech map detektoru, do původního obrázku se
 převádějí násobením `layout.img_scale`):
@@ -93,6 +130,9 @@ Příklady z příkazové řádky:
 # OCR stránky: prostý text, s --json bloky, řádky a slova
 cargo run --release --example ocr -- --models models --domain print tests/fixtures/pages/synth-news-3col.png
 
+# ALTO (NDK) s orientací a rolemi do adresáře vystup/ (strana_0012.alto.xml …)
+cargo run --release --example ocr -- --orientation --roles --format alto --out vystup skeny/*.tif
+
 # layout jako JSON v pixelech obrázku, s náhledem
 cargo run --release --example layout -- --model models/dec-B-v2.onnx --overlay nahled.png \
     tests/fixtures/pages/synth-news-3col.png
@@ -113,6 +153,13 @@ vlastní `exp`/`sin`/`cos` numpy pro float32 (liší se od `libm` o 1–2 ulp), 
 numpy a podobně.
 Moduly `cv` a `numpy` to dělají bez závislosti na OpenCV a každé primitivum je
 ověřené proti `cv2` 4.10 a numpy 2.5 (`tests/cv_parity.rs`).
+
+Podobně výstup a role závisí na Pythonu samotném: `str.isalpha()`, `isdigit()`, `isupper()`,
+`casefold()` a třídy znaků `re` stojí na jiných vlastnostech Unicode než metody `char`
+v Rustu, `sum()` od Pythonu 3.12 sčítá kompenzovaně a XML se serializuje přes
+`xml.etree.ElementTree`. Modul `py` proto používá tabulky vygenerované z Pythonu 3.12
+(`tools/gen_unicode_tables.py`) a XML se skládá vlastním malým stromem se stejným
+odsazováním a escapováním.
 
 Bitová shoda je ověřená na Linuxu x86_64 s AVX2. Upstream sám počítá na jiném CPU nebo
 s OpenCV přeloženým jiným překladačem (Windows) některé mezivýsledky jinak (FMA,
@@ -171,6 +218,15 @@ u celé stránky chybovost textu do 1 %; na referenčních stránkách s ORT 1.3
 Výřezy řádků a sestavení bloků se testují i bez ONNX Runtime (z referenčního layoutu a
 přečtení), takže `cargo test` hlídá bitovou shodu této části s jakýmkoli buildem.
 
+Výstupy milníku 4 (`tests/output_parity.rs`) se testují stejně: ALTO (oba profily) a PAGE
+XML všech referenčních stránek, výstupy s rolemi, ručně sestavené okrajové případy (dělení
+slov, okraje stránky, ořez, zakázané znaky, styly, prázdná stránka), vstupy klasifikátorů
+rolí a orientace, převod souřadnic otočené stránky, detekce jazyka a rozlišení z hlaviček
+obrázků vždy bitově přesně bez ONNX Runtime. S modely se ověřují logity rolí a orientace
+a celé zpracování otočených stránek (zkušební rozpoznání, plné zkoušení úhlů, dodatečná
+kontrola, kontrast, role) včetně ALTO a PAGE XML; v přísném režimu přesně, ve výchozím
+buildu musí sedět úhel, metoda, role a text.
+
 Bez modelů se testy shody přeskočí (s `TUZKA_REQUIRE_MODELS=1` selžou). Jiný adresář modelů:
 `TUZKA_MODELS_DIR`, jiné referenční výstupy rozpoznávání: `TUZKA_RECOGNIZER_FIXTURES`.
 Test primitiv (`cv_parity`) modely nepotřebuje.
@@ -180,7 +236,8 @@ Test primitiv (`cv_parity`) modely nepotřebuje.
 - `tests/fixtures/pages/` obsahuje syntetické stránky vygenerované skriptem `tools/make_pages.py`
   (deterministické, licenčně čisté): jeden a dva sloupce textu, novinovou stránku s titulkem,
   linkami a třemi sloupci, dvojstranu se hřbetem, stránku s prosvítajícím zrcadlovým textem
-  z rubu a vybledlou stránku se světlým inkoustem.
+  z rubu, vybledlou stránku se světlým inkoustem a stránku s textem zarovnaným do bloku,
+  dělením slov, slokou na střed, podpisem vpravo, živým záhlavím a číslem stránky.
 - `tests/fixtures/recognizer/<doména>/<stránka>/` obsahuje výřezy řádků z upstream pipeline
   a očekávané výstupy rozpoznávání (`tools/gen_fixtures.py`).
 - `tests/fixtures/layout/<doména>/<stránka>.json` obsahuje regiony a řádky z upstream
@@ -190,12 +247,18 @@ Test primitiv (`cv_parity`) modely nepotřebuje.
   (rozměr, CRC32, matice), přečtení před a po potlačení prosvítání, bloky se slovy a text
   z upstream `PageProcessor` (`tools/gen_pipeline_fixtures.py`). Varianty `print-contrast-*`
   pokrývají úpravy kontrastu.
+- `tests/fixtures/output/<doména nebo varianta>/<stránka>.json` obsahuje otisky (CRC32,
+  délka) ALTO a PAGE XML z upstream `PageProcessor.process`, jazyk, vstupy a logity
+  klasifikátoru rolí po řádcích a otisky výstupů s rolemi; `output/synthetic.json` ručně
+  sestavené okrajové případy, `orientation/` otočené stránky a `lang/` a `dpi/` vzorky pro
+  detekci jazyka a čtení rozlišení (`tools/gen_output_fixtures.py`, s `--dump DIR` uloží
+  i samotná XML). Čas vytvoření je ve výstupech pevný.
 - `tests/fixtures/cv/` obsahuje vstupy a výstupy `cv2`/numpy pro test primitiv
   (`tools/gen_cv_fixtures.py`).
 
 ```bash
 UPSTREAM="tuzkaocr @ git+https://github.com/moravianlibrary/TuzkaOCR@$(cut -d' ' -f1 tools/upstream.txt)"
-for script in gen_fixtures gen_layout_fixtures gen_pipeline_fixtures gen_cv_fixtures; do
+for script in gen_fixtures gen_layout_fixtures gen_pipeline_fixtures gen_output_fixtures gen_cv_fixtures; do
     uv run --no-project --python 3.12 --with "$UPSTREAM" python tools/$script.py
 done
 ```

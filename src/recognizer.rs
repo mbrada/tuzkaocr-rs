@@ -79,6 +79,7 @@ pub struct Recognizer {
     vocab: Vocab,
     max_width: u32,
     kind: Kind,
+    model_path: PathBuf,
 }
 
 impl Recognizer {
@@ -178,11 +179,17 @@ impl Recognizer {
             vocab,
             max_width: opts.max_width,
             kind,
+            model_path: model_path.to_path_buf(),
         })
     }
 
     pub fn vocab(&self) -> &Vocab {
         &self.vocab
+    }
+
+    /// Soubor modelu, ze kterého se rozpoznávač načetl.
+    pub fn model_path(&self) -> &Path {
+        &self.model_path
     }
 
     pub fn is_page_style(&self) -> bool {

@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 use tuzka_engine::cv::Mat;
 
+pub mod pipeline;
+
 pub fn fixtures_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
 }

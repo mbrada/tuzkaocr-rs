@@ -16,6 +16,8 @@ ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 thiserror = "2.0.21"
+# NFKC (detekce jazyka) a NFKD (ID v ALTO) jako unicodedata.normalize v Pythonu.
+unicode-normalization = "0.1.25"
 
 [features]
 default = ["download-binaries"]

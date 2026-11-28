@@ -1,30 +1,39 @@
 //! Zpracování celé stránky – port `PageProcessor` z `tuzkaocr/pipeline.py`.
 //!
-//! [`PageProcessor::process`] provede detekci layoutu, vyřízne a narovná řádky, rozpozná je,
-//! volitelně potlačí prosvítající text z rubu a výsledek složí do bloků s řádky a slovy
-//! v souřadnicích původního obrázku. Orientace stránky a klasifikace rolí bloků zatím
-//! port nemá (upstream je má ve výchozím nastavení vypnuté).
+//! [`PageProcessor::process`] volitelně určí orientaci stránky a otočí ji, provede detekci
+//! layoutu, vyřízne a narovná řádky, rozpozná je, volitelně potlačí prosvítající text
+//! z rubu a přiřadí řádkům role a výsledek složí do bloků s řádky a slovy v souřadnicích
+//! původního obrázku. Výstup ALTO a PAGE XML dělá modul [`output`](crate::output).
 
 mod crop;
+mod orient;
 mod showthrough;
 
 pub use crop::{
     LineCrop, TARGET_H, contrast_stats, contrast_stretch, extract_crop, pitch_calibrate, stretch_crop,
 };
+pub use orient::{choose_probe_angle, map_blocks_back, probe_score, rotate_point_back, rotate_rect_back};
 pub use showthrough::{filter_lines, ink_contrast};
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::collections::btree_map::Entry;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use crate::ctc::{LineResult, WordSpan};
 use crate::cv::Mat;
 use crate::cv::color::{bgr_to_gray, gray_to_bgr};
+use crate::cv::rotate::rot90;
 use crate::cv::warp::{Matrix3, perspective_transform};
 use crate::error::{Error, Result};
+use crate::lang::{LANG_MODEL, LanguageDetector};
 use crate::layout::{Domain, Layout, LayoutDetector};
 use crate::numpy;
+use crate::orientation::{CLASS_ANGLES, ORIENTATION_MODEL, OrientationClassifier};
+use crate::output::{Software, XmlOptions};
 use crate::recognizer::{Recognizer, RecognizerOptions};
+use crate::role::{ROLE_MODEL, RoleClassifier};
 
 /// Krok výstupu rozpoznávacího modelu ve sloupcích výřezu (`_BACKBONE_STRIDE`).
 pub const BACKBONE_STRIDE: usize = 2;
@@ -47,8 +56,20 @@ pub enum Contrast {
     Line,
 }
 
+/// Určení orientace stránky (`TUZKAOCR_ORIENTATION`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OrientationMode {
+    /// Stránka se bere tak, jak je (výchozí).
+    #[default]
+    Off,
+    /// Orientaci odhadne klasifikátor `orient-A`, nejisté případy ověří zkušební rozpoznání.
+    Auto,
+}
+
 /// Nastavení zpracování stránky (podmnožina upstream `Config`, která se týká pipeline).
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct PageOptions {
     /// Násobek výšky řádku při vyřezávání (`height_scale`, 0,1–10).
     pub height_scale: f64,
@@ -59,11 +80,49 @@ pub struct PageOptions {
     pub contrast_ink: f64,
     /// Potlačení prosvítajícího textu z rubu (`showthrough`).
     pub showthrough: bool,
+    /// Určení orientace stránky (`orientation`).
+    pub orientation: OrientationMode,
+    /// Pod touto jistotou klasifikátoru se zkusí rozpoznat všechny čtyři úhly
+    /// (`orientation_threshold`, 0–1).
+    pub orientation_threshold: f64,
+    /// Ověřovat nejistou nebo otočenou předpověď zkušebním rozpoznáním (`orientation_probe`).
+    pub orientation_probe: bool,
+    /// Po rozpoznání s nízkou jistotou zkusit ještě ostatní úhly (`orientation_recheck`).
+    pub orientation_recheck: bool,
+    /// Jistota znaků, pod kterou se dělá dodatečná kontrola (`orientation_recheck_conf`).
+    pub orientation_recheck_conf: f64,
+    /// Minimální počet znaků pro dodatečnou kontrolu (`orientation_recheck_chars`).
+    pub orientation_recheck_chars: usize,
+    /// Klasifikace rolí řádků modelem `role-H5` (`role_classifier`).
+    pub roles: bool,
 }
 
 impl Default for PageOptions {
     fn default() -> Self {
         Domain::Print.page_options()
+    }
+}
+
+impl PageOptions {
+    /// Kontrola rozsahů jako `Config.__post_init__` upstreamu.
+    pub fn validate(&self) -> Result<()> {
+        let bad = |what: &str| Err(Error::InvalidInput(what.to_string()));
+        if !(0.1..=10.0).contains(&self.height_scale) {
+            return bad("height_scale musí být v rozsahu 0,1–10");
+        }
+        if !(0.0..=1.0).contains(&self.orientation_threshold) {
+            return bad("orientation_threshold musí být v rozsahu 0–1");
+        }
+        if !(0.0..=1.0).contains(&self.orientation_recheck_conf) {
+            return bad("orientation_recheck_conf musí být v rozsahu 0–1");
+        }
+        if self.orientation_recheck_chars == 0 {
+            return bad("orientation_recheck_chars musí být kladné");
+        }
+        if self.contrast_ink < 0.0 {
+            return bad("contrast_ink nesmí být záporné");
+        }
+        Ok(())
     }
 }
 
@@ -76,8 +135,81 @@ impl Domain {
             contrast: Contrast::Off,
             contrast_ink: 120.0,
             showthrough: self == Domain::Print,
+            orientation: OrientationMode::Off,
+            orientation_threshold: 0.9,
+            orientation_probe: true,
+            orientation_recheck: false,
+            orientation_recheck_conf: 0.8,
+            orientation_recheck_chars: 200,
+            roles: false,
         }
     }
+}
+
+/// Role řádku podle klasifikátoru rolí.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Role {
+    /// Běžný text.
+    Body,
+    /// Nadpis.
+    Heading,
+    /// Živé záhlaví stránky.
+    Header,
+    /// Zápatí.
+    Footer,
+    /// Číslo stránky.
+    PageNumber,
+}
+
+impl Role {
+    /// Název role jako v upstreamu (`body`, `heading`, `header`, `footer`, `page_number`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Role::Body => "body",
+            Role::Heading => "heading",
+            Role::Header => "header",
+            Role::Footer => "footer",
+            Role::PageNumber => "page_number",
+        }
+    }
+}
+
+/// Mezera mezi slovy (ALTO `SP`), jen u otočených stránek.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize)]
+pub struct Space {
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+}
+
+/// Jak se určila orientace stránky.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OrientationMethod {
+    /// Orientace se neurčovala.
+    #[default]
+    Off,
+    /// Předpověď klasifikátoru bez ověření.
+    Classifier,
+    /// Zkušební rozpoznání v kandidátních úhlech.
+    Probe,
+    /// Dodatečná kontrola všech úhlů po rozpoznání s nízkou jistotou.
+    Recheck,
+}
+
+/// Orientace stránky (upstream `orientation_*` v metadatech).
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
+pub struct PageOrientation {
+    /// Úhel, o který se stránka otočila proti směru hodinových ručiček do vzpřímené polohy.
+    pub angle: u32,
+    /// Jistota zvoleného úhlu (klasifikátoru, nebo skóre zkušebního rozpoznání).
+    pub confidence: Option<f64>,
+    /// Jistota předpovědi klasifikátoru.
+    pub classifier_confidence: Option<f64>,
+    pub method: OrientationMethod,
+    /// Proběhla dodatečná kontrola všech úhlů.
+    pub recheck: bool,
 }
 
 /// Obdélník v pixelech stránky.
@@ -114,6 +246,14 @@ pub struct Line {
     pub polygon: Vec<(f64, f64)>,
     /// Účaří v pixelech stránky.
     pub baseline: Vec<(f64, f64)>,
+    /// Role řádku (jen se zapnutým klasifikátorem rolí).
+    pub role: Option<Role>,
+    /// Obdélník řádku ve vzpřímené stránce, pokud se stránka před rozpoznáním otáčela
+    /// (upstream `style_hpos` …; ALTO z něj odvozuje velikost písma a zarovnání).
+    pub upright_bbox: Option<BBox>,
+    /// Mezery mezi slovy u otočené stránky (upstream `spaces`); jinak prázdné a ALTO
+    /// je dopočítá z obdélníků slov.
+    pub spaces: Vec<Space>,
 }
 
 /// Blok textu (region layoutu, ve kterém se něco přečetlo).
@@ -122,16 +262,42 @@ pub struct Block {
     pub lines: Vec<Line>,
     /// Konvexní obal regionu v pixelech stránky.
     pub polygon: Option<Vec<(i32, i32)>>,
+    /// Otočení textu bloku ve stupních (ALTO `ROTATION`), pokud se stránka otáčela.
+    pub rotation: Option<i32>,
 }
 
 /// Předzpracování, které pipeline provedla (pro metadata výstupu).
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Preprocessing {
+    /// Stránka otočena o `angle` stupňů proti směru hodinových ručiček do vzpřímené polohy.
+    Rotation { angle: u32 },
     /// Jas stránky roztažen z rozsahu `low` (inkoust) – `median` (papír) na 0–255.
     PageContrast { low: f64, median: f64 },
     /// Jas každého výřezu řádku roztažen zvlášť.
     LineContrast,
+}
+
+impl Preprocessing {
+    /// Popis a nastavení kroku pro ALTO `preOperation` (texty jako upstream).
+    pub fn describe(&self) -> (String, String) {
+        match *self {
+            Preprocessing::Rotation { angle } => (
+                "page image rotated upright before layout analysis and recognition; \
+                 coordinates refer to the original image"
+                    .into(),
+                format!("rotation {angle} degrees counterclockwise"),
+            ),
+            Preprocessing::PageContrast { low, median } => (
+                "page contrast stretched before layout analysis and recognition".into(),
+                format!("gray levels {low:.0} (ink) to {median:.0} (paper) stretched to 0-255"),
+            ),
+            Preprocessing::LineContrast => (
+                "contrast of each text line image stretched before recognition".into(),
+                "per-line gray levels from the darkest ink to the median background stretched to 0-255".into(),
+            ),
+        }
+    }
 }
 
 /// Výsledek zpracování stránky.
@@ -143,9 +309,12 @@ pub struct Page {
     pub blocks: Vec<Block>,
     /// Průměrná jistota neprázdných řádků.
     pub mean_conf: f64,
-    /// Měřítko map detektoru vůči stránce.
+    /// Měřítko map detektoru vůči (vzpřímené) stránce.
     pub img_scale: f64,
-    pub preprocessing: Option<Preprocessing>,
+    /// Orientace stránky.
+    pub orientation: PageOrientation,
+    /// Provedené předzpracování v pořadí (otočení, úprava kontrastu).
+    pub preprocessing: Vec<Preprocessing>,
 }
 
 impl Page {
@@ -273,16 +442,52 @@ pub fn prepare_page<'a>(img: &'a Mat<u8>, opts: &PageOptions) -> Result<Prepared
     Ok(PreparedPage { image: Cow::Owned(stretched), contrast: Some((low, median)) })
 }
 
-/// Engine pro zpracování stránek: detektor layoutu + rozpoznávač řádků.
+/// Jeden průchod stránkou v dané orientaci.
+struct Pass {
+    /// Otočená stránka (u úhlu 0 se používá připravená stránka bez kopie).
+    rotated: Option<Mat<u8>>,
+    rec: Recognition,
+    blocks: Vec<Block>,
+}
+
+/// Engine pro zpracování stránek: detektor layoutu + rozpoznávač řádků; klasifikátory
+/// orientace a rolí a detektor jazyka se načtou z adresáře modelů, až budou potřeba.
 pub struct PageProcessor {
     detector: LayoutDetector,
     recognizer: Recognizer,
     options: PageOptions,
+    models_dir: Option<PathBuf>,
+    threads: usize,
+    cpu_mem_arena: bool,
+    orientation: OnceLock<OrientationClassifier>,
+    roles: OnceLock<RoleClassifier>,
+    lang: OnceLock<LanguageDetector>,
+    software: Software,
 }
 
 impl PageProcessor {
+    /// Engine z načtených modelů. Pro orientaci, role a detekci jazyka je potřeba nastavit
+    /// adresář modelů ([`with_models_dir`](Self::with_models_dir)) nebo modely předat přímo.
     pub fn new(detector: LayoutDetector, recognizer: Recognizer, options: PageOptions) -> Self {
-        Self { detector, recognizer, options }
+        let software = Software {
+            recognition: crate::output::display_name(recognizer.model_path()),
+            layout: Some(crate::output::display_name(detector.model_path())),
+            ..Software::default()
+        };
+        let threads = detector.options().threads;
+        let cpu_mem_arena = detector.options().cpu_mem_arena;
+        Self {
+            detector,
+            recognizer,
+            options,
+            models_dir: None,
+            threads,
+            cpu_mem_arena,
+            orientation: OnceLock::new(),
+            roles: OnceLock::new(),
+            lang: OnceLock::new(),
+            software,
+        }
     }
 
     /// Načte modely vestavěné domény z adresáře (`dec-B-*.onnx`, `rec-*.onnx`, `vocab.json`)
@@ -292,7 +497,7 @@ impl PageProcessor {
     }
 
     /// Jako [`for_domain`](Self::for_domain); vlákna a arena alokátor z `rec_opts` platí
-    /// i pro detektor layoutu.
+    /// i pro detektor layoutu a klasifikátor rolí.
     pub fn for_domain_with(models_dir: impl AsRef<Path>, domain: Domain, rec_opts: &RecognizerOptions) -> Result<Self> {
         let dir = models_dir.as_ref();
         let mut layout_opts = domain.layout_options();
@@ -300,7 +505,29 @@ impl PageProcessor {
         layout_opts.cpu_mem_arena = rec_opts.cpu_mem_arena;
         let detector = LayoutDetector::from_file(dir.join(domain.layout_model()), &layout_opts)?;
         let recognizer = Recognizer::from_files(dir.join(domain.ocr_model()), dir.join("vocab.json"), rec_opts)?;
-        Ok(Self::new(detector, recognizer, domain.page_options()))
+        Ok(Self::new(detector, recognizer, domain.page_options()).with_models_dir(dir))
+    }
+
+    /// Adresář, ze kterého se při první potřebě načtou `orient-A.onnx`, `role-H5.onnx`
+    /// a `lang-A-v1.npz`.
+    pub fn with_models_dir(mut self, dir: impl AsRef<Path>) -> Self {
+        self.models_dir = Some(dir.as_ref().to_path_buf());
+        self
+    }
+
+    /// Použije zadaný klasifikátor orientace místo načtení z adresáře modelů.
+    pub fn set_orientation_classifier(&mut self, classifier: OrientationClassifier) {
+        self.orientation = OnceLock::from(classifier);
+    }
+
+    /// Použije zadaný klasifikátor rolí místo načtení z adresáře modelů.
+    pub fn set_role_classifier(&mut self, classifier: RoleClassifier) {
+        self.roles = OnceLock::from(classifier);
+    }
+
+    /// Použije zadaný detektor jazyka místo načtení z adresáře modelů.
+    pub fn set_language_detector(&mut self, detector: LanguageDetector) {
+        self.lang = OnceLock::from(detector);
     }
 
     pub fn detector(&self) -> &LayoutDetector {
@@ -319,22 +546,168 @@ impl PageProcessor {
         &mut self.options
     }
 
+    /// Údaje o software a modelech pro metadata ALTO a PAGE XML.
+    pub fn software(&self) -> &Software {
+        &self.software
+    }
+
+    pub fn software_mut(&mut self) -> &mut Software {
+        &mut self.software
+    }
+
+    fn model_file(&self, name: &str) -> Result<PathBuf> {
+        self.models_dir.as_ref().map(|d| d.join(name)).ok_or_else(|| {
+            Error::InvalidInput(format!(
+                "model {name} není načtený a PageProcessor nemá adresář modelů (with_models_dir)"
+            ))
+        })
+    }
+
+    /// Klasifikátor orientace (při prvním použití se načte `orient-A.onnx`).
+    pub fn orientation_classifier(&self) -> Result<&OrientationClassifier> {
+        if let Some(c) = self.orientation.get() {
+            return Ok(c);
+        }
+        let c = OrientationClassifier::from_file(self.model_file(ORIENTATION_MODEL)?)?;
+        Ok(self.orientation.get_or_init(|| c))
+    }
+
+    /// Klasifikátor rolí (při prvním použití se načte `role-H5.onnx`).
+    pub fn role_classifier(&self) -> Result<&RoleClassifier> {
+        if let Some(c) = self.roles.get() {
+            return Ok(c);
+        }
+        let c = RoleClassifier::from_file(self.model_file(ROLE_MODEL)?, self.threads, self.cpu_mem_arena)?;
+        Ok(self.roles.get_or_init(|| c))
+    }
+
+    /// Detektor jazyka (při prvním použití se načte `lang-A-v1.npz`).
+    pub fn language_detector(&self) -> Result<&LanguageDetector> {
+        if let Some(d) = self.lang.get() {
+            return Ok(d);
+        }
+        let d = LanguageDetector::from_file(self.model_file(LANG_MODEL)?)?;
+        Ok(self.lang.get_or_init(|| d))
+    }
+
+    /// Jazyk textu (`cs`, `de`, `en`, `sk`, `pl`, `la`), nebo `None` u krátkého textu
+    /// či jiného jazyka.
+    pub fn detect_language(&self, text: &str) -> Result<Option<String>> {
+        Ok(self.language_detector()?.detect(text).map(str::to_string))
+    }
+
+    /// Jazyk pro výstup: `opts.language`, jinak detekce z textu stránky.
+    fn output_language(&self, page: &Page, opts: &XmlOptions) -> Result<Option<String>> {
+        match opts.language.as_deref().map(crate::py::strip).filter(|l| !l.is_empty()) {
+            Some(l) => Ok(Some(l.to_string())),
+            None => self.detect_language(&page.text()),
+        }
+    }
+
+    /// ALTO XML stránky. U profilu NDK se jazyk bez `opts.language` určí z textu.
+    pub fn alto(&self, page: &Page, opts: &XmlOptions) -> Result<String> {
+        let mut opts = opts.clone();
+        opts.language = match opts.profile {
+            crate::output::AltoProfile::Ndk => self.output_language(page, &opts)?,
+            crate::output::AltoProfile::Basic => None,
+        };
+        crate::output::alto::build_alto(page, &opts, &self.software)
+    }
+
+    /// PAGE XML stránky. Jazyk se bez `opts.language` určí z textu.
+    pub fn page_xml(&self, page: &Page, opts: &XmlOptions) -> Result<String> {
+        let mut opts = opts.clone();
+        opts.language = self.output_language(page, &opts)?;
+        crate::output::pagexml::build_page_xml(page, &opts, &self.software)
+    }
+
     /// Zpracuje stránku v pořadí BGR (3 kanály, jako `cv2.imdecode`) nebo šedotónovou.
     pub fn process(&self, img: &Mat<u8>) -> Result<Page> {
-        let prepared = prepare_page(img, &self.options)?;
-        let rec = self.recognize(&prepared.image)?;
-        let preprocessing = match prepared.contrast {
-            Some((low, median)) if median - low > 8.0 => Some(Preprocessing::PageContrast { low, median }),
-            _ if self.options.contrast == Contrast::Line && !rec.lines.is_empty() => Some(Preprocessing::LineContrast),
-            _ => None,
+        let opts = &self.options;
+        opts.validate()?;
+        let prepared = prepare_page(img, opts)?;
+        let run = |angle: u32| -> Result<Pass> {
+            let rotated = (angle != 0).then(|| rot90(&prepared.image, angle / 90));
+            let rec = self.recognize(rotated.as_ref().unwrap_or(&prepared.image))?;
+            let blocks = assemble_blocks(&rec.layout, &rec.lines, &rec.results);
+            Ok(Pass { rotated, rec, blocks })
         };
-        let blocks = assemble_blocks(&rec.layout, &rec.lines, &rec.results);
+        let scores = |runs: &BTreeMap<u32, Pass>| -> BTreeMap<u32, (f64, usize)> {
+            runs.iter().map(|(&a, p)| (a, probe_score(&p.rec.raw_results))).collect()
+        };
+        let mut runs: BTreeMap<u32, Pass> = BTreeMap::new();
+        let mut fully_probed = false;
+        let mut orientation = PageOrientation::default();
+        match opts.orientation {
+            OrientationMode::Off => {
+                runs.insert(0, run(0)?);
+            }
+            OrientationMode::Auto => {
+                let pred = self.orientation_classifier()?.predict(img)?;
+                orientation.classifier_confidence = Some(pred.confidence);
+                let unsure = pred.confidence < opts.orientation_threshold;
+                if opts.orientation_probe && (unsure || pred.angle != 0) {
+                    let candidates: Vec<u32> = if unsure { CLASS_ANGLES.to_vec() } else { vec![0, pred.angle] };
+                    for &a in &candidates {
+                        if let Entry::Vacant(e) = runs.entry(a) {
+                            e.insert(run(a)?);
+                        }
+                    }
+                    fully_probed = candidates.len() == CLASS_ANGLES.len();
+                    let s = scores(&runs);
+                    orientation.angle = choose_probe_angle(&s);
+                    orientation.confidence = Some(s[&orientation.angle].0);
+                    orientation.method = OrientationMethod::Probe;
+                } else {
+                    runs.insert(pred.angle, run(pred.angle)?);
+                    orientation.angle = pred.angle;
+                    orientation.confidence = Some(pred.confidence);
+                    orientation.method = OrientationMethod::Classifier;
+                }
+            }
+        }
+        if opts.orientation == OrientationMode::Auto && opts.orientation_recheck && !fully_probed {
+            let (conf, chars) = probe_score(&runs[&orientation.angle].rec.raw_results);
+            if conf < opts.orientation_recheck_conf && chars >= opts.orientation_recheck_chars {
+                for a in CLASS_ANGLES {
+                    if let Entry::Vacant(e) = runs.entry(a) {
+                        e.insert(run(a)?);
+                    }
+                }
+                let s = scores(&runs);
+                orientation.angle = choose_probe_angle(&s);
+                orientation.confidence = Some(s[&orientation.angle].0);
+                orientation.method = OrientationMethod::Recheck;
+                orientation.recheck = true;
+            }
+        }
+        let angle = orientation.angle;
+        let pass = runs.remove(&angle).expect("průchod zvoleného úhlu");
+        drop(runs);
+
+        let mut preprocessing = Vec::new();
+        if angle != 0 {
+            preprocessing.push(Preprocessing::Rotation { angle });
+        }
+        match prepared.contrast {
+            Some((low, median)) if median - low > 8.0 => preprocessing.push(Preprocessing::PageContrast { low, median }),
+            _ if opts.contrast == Contrast::Line && !pass.rec.lines.is_empty() => {
+                preprocessing.push(Preprocessing::LineContrast)
+            }
+            _ => {}
+        }
+        let mut blocks = pass.blocks;
+        if opts.roles {
+            self.role_classifier()?.classify(&mut blocks, pass.rotated.as_ref().unwrap_or(&prepared.image))?;
+        }
+        map_blocks_back(&mut blocks, img.width, img.height, angle);
         Ok(Page {
             width: img.width,
             height: img.height,
             blocks,
-            mean_conf: rec.mean_conf,
-            img_scale: rec.layout.img_scale,
+            mean_conf: pass.rec.mean_conf,
+            img_scale: pass.rec.layout.img_scale,
+            orientation,
             preprocessing,
         })
     }
@@ -386,6 +759,9 @@ pub fn assemble_blocks(layout: &Layout, lines: &CroppedLines, results: &[LineRes
             words,
             polygon,
             baseline: lines.baselines[i].clone(),
+            role: None,
+            upright_bbox: None,
+            spaces: Vec::new(),
         });
     }
     let scale = layout.img_scale;
@@ -402,7 +778,7 @@ pub fn assemble_blocks(layout: &Layout, lines: &CroppedLines, results: &[LineRes
                         .map(|q| (numpy::py_round(q.x * scale) as i32, numpy::py_round(q.y * scale) as i32))
                         .collect()
                 });
-            Block { lines, polygon }
+            Block { lines, polygon, rotation: None }
         })
         .collect()
 }

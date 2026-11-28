@@ -12,6 +12,7 @@ pub mod filter;
 pub mod hull;
 pub mod morph;
 pub mod resize;
+pub mod rotate;
 pub mod threshold;
 pub mod warp;
 

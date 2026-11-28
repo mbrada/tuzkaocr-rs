@@ -1,6 +1,6 @@
 //! Detektor layoutu – port `tuzkaocr/layout/detector.py`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use ort::environment::Environment;
@@ -118,6 +118,7 @@ pub struct LayoutDetector {
     input: String,
     needs_sigmoid: bool,
     opts: LayoutOptions,
+    model_path: PathBuf,
 }
 
 impl LayoutDetector {
@@ -143,6 +144,7 @@ impl LayoutDetector {
             input,
             needs_sigmoid: false,
             opts: opts.clone(),
+            model_path: path.to_path_buf(),
         };
         det.needs_sigmoid = det.probe_sigmoid()?;
         Ok(det)
@@ -150,6 +152,11 @@ impl LayoutDetector {
 
     pub fn options(&self) -> &LayoutOptions {
         &self.opts
+    }
+
+    /// Soubor modelu, ze kterého se detektor načetl.
+    pub fn model_path(&self) -> &Path {
+        &self.model_path
     }
 
     fn probe_sigmoid(&self) -> Result<bool> {

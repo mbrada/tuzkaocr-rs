@@ -273,6 +273,121 @@ def render_faded(seed: int, width: int = 1100, height: int = 1400) -> Image.Imag
     return _scan_finish(page, seed, paper)
 
 
+JUSTIFIED = (
+    "Když se na jaře roku 1902 začalo s opravou kostelní věže, sešli se všichni měšťané "
+    "na náměstí a dlouho se radili, kdo ponese náklady. Starosta navrhoval, aby se peníze "
+    "vybraly od jednotlivých cechů, kdežto farář doporučoval veřejnou sbírku. Nakonec "
+    "zvítězil návrh obecního písaře, který spočítal, že celková oprava v letech 1902-1903 "
+    "bude stát přibližně čtyřicet tisíc korun a že polovinu uhradí zemský výbor. Stavební "
+    "práce převzal mistr "
+    "zednický z Brna-Žabovřesk, osvědčený řemeslník, jenž předtím opravoval také radnici "
+    "a několik měšťanských domů v Křenové ulici."
+)
+
+JUSTIFIED_2 = (
+    "Po dokončení stavby uspořádali obyvatelé slavnost, při níž zazněly nové zvony a "
+    "dětský pěvecký sbor přednesl několik písní. Kronikář zaznamenal, že se slavnosti "
+    "zúčastnilo nejméně dva tisíce lidí, mezi nimi i hosté z Brna, Olomouce a Kroměříže, "
+    "a že večerní ohňostroj byl vidět až z protějších kopců nad řekou Svratkou."
+)
+
+STANZA = ["Zvony zvoní nad městem,", "nad střechami a věží,", "ať se každý potěší."]
+
+_VOWELS = set("aeiouyáéíóúůýěAEIOUYÁÉÍÓÚŮÝĚ")
+
+
+def _split_points(word: str) -> list[int]:
+    """Místa pro rozdělení slova: za samohláskou před souhláskou (aspoň 3 znaky z každé
+    strany), u složenin za spojovníkem."""
+    points = [i + 1 for i, c in enumerate(word) if c == "-" and 2 <= i < len(word) - 3]
+    if any(c.isdigit() for c in word):
+        return points
+    core = word.rstrip(".,;:")
+    for i in range(3, len(core) - 2):
+        if core[i - 1] in _VOWELS and core[i] not in _VOWELS and core[i].isalpha():
+            points.append(i)
+    return sorted(set(points))
+
+
+def _justified_lines(draw, text: str, font, width: int, indent: int) -> list[tuple[list[str], int]]:
+    """Řádky odstavce (slova, odsazení) s dělením slov na konci řádku."""
+    words = text.split()
+    space = draw.textlength(" ", font=font)
+    lines: list[tuple[list[str], int]] = []
+    current: list[str] = []
+    offset = indent
+    while words:
+        word = words.pop(0)
+        trial = " ".join(current + [word])
+        if draw.textlength(trial, font=font) + offset <= width:
+            current.append(word)
+            continue
+        rest = width - offset - (draw.textlength(" ".join(current), font=font) + space if current else 0)
+        for k in reversed(_split_points(word)):
+            head = word[:k] if word[k - 1] == "-" else word[:k] + "-"
+            if draw.textlength(head, font=font) <= rest:
+                current.append(head)
+                words.insert(0, word[k:])
+                break
+        else:
+            words.insert(0, word)
+        lines.append((current, offset))
+        current, offset = [], 0
+    if current:
+        lines.append((current, offset))
+    return lines
+
+
+def render_justified(seed: int, width: int = 1100, height: int = 1500) -> Image.Image:
+    """Odstavce zarovnané do bloku s dělením slov a odsazením prvního řádku, nadpis a sloka
+    na střed, podpis vpravo, živé záhlaví a číslo stránky (styly a dělení v ALTO, role)."""
+    rng = random.Random(seed)
+    paper = 232
+    page = Image.new("L", (width, height), paper)
+    draw = ImageDraw.Draw(page)
+    font = ImageFont.truetype(FONTS["dejavu"], 26)
+    small = ImageFont.truetype(FONTS["dejavu"], 20)
+    head = ImageFont.truetype(FONTS["dejavu-bold"], 40)
+    line_h = int(26 * 1.5)
+
+    def centered(y, text, f, fill):
+        draw.text(((width - draw.textlength(text, font=f)) / 2, y), text, font=f, fill=fill)
+
+    centered(55, "KRONIKA MĚSTA BRNA", small, 60)
+    centered(140, "Kapitola třetí", head, 25)
+    y = 230
+    # okraje odstavců zvolené tak, aby se na koncích řádků dělila slova (i „1902-1903“)
+    for paragraph, margin in ((JUSTIFIED, 156), (JUSTIFIED_2, 150)):
+        col_w = width - 2 * margin
+        lines = _justified_lines(draw, paragraph, font, col_w, indent=45)
+        for j, (words, offset) in enumerate(lines):
+            x = margin + offset
+            last = j == len(lines) - 1
+            widths = [draw.textlength(w, font=font) for w in words]
+            gap = draw.textlength(" ", font=font)
+            if not last and len(words) > 1:
+                gap = (col_w - offset - sum(widths)) / (len(words) - 1)
+            fill = rng.randint(15, 40)
+            for w, wd in zip(words, widths):
+                draw.text((x, y), w, font=font, fill=fill)
+                x += wd + gap
+            y += line_h
+        y += line_h // 2
+        if paragraph is JUSTIFIED:
+            y += line_h // 2
+            for verse in STANZA:
+                centered(y, verse, font, rng.randint(15, 40))
+                y += line_h
+            y += line_h
+    y += line_h
+    for text in ("V Brně dne 12. března 1903", "Jan Novák, kronikář"):
+        draw.text((width - 150 - draw.textlength(text, font=font), y), text, font=font,
+                  fill=rng.randint(15, 40))
+        y += line_h
+    centered(height - 90, "37", small, 40)
+    return _scan_finish(page, seed, paper)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("out_dir", type=Path)
@@ -286,6 +401,7 @@ def main() -> None:
         "synth-spread": lambda: render_spread(14),
         "synth-showthrough": lambda: render_showthrough(15),
         "synth-faded": lambda: render_faded(16),
+        "synth-justified": lambda: render_justified(17),
     }
     for name, render in pages.items():
         if args.only and name not in args.only:
