@@ -206,6 +206,68 @@ def main() -> None:
     add("numpy_unary", input="np_ang.npy", func="sin", output="np_sin.npy")
     add("numpy_unary", input="np_ang.npy", func="cos", output="np_cos.npy")
 
+    # --- perspektiva (výřezy řádků): getPerspectiveTransform + warpPerspective
+    #     (INTER_LINEAR, BORDER_REPLICATE) i s rohy mimo obraz a silným zvětšením
+    for i in range(13):
+        name = ["bgr.png", "gray.png", "rand_bgr.png", "rand_gray.png"][i % 4]
+        src = cv2.imread(str(OUT / name), cv2.IMREAD_UNCHANGED)
+        h, w = src.shape[:2]
+        if i == 12:  # malý kousek obrazu zvětšený na velký výřez
+            quad = np.array([[40, 30], [47, 31], [46, 36], [39, 35]], np.float32)
+            dw, dh = 150, 90
+        else:
+            base = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
+            quad = (base + rng.uniform(-0.35, 0.35, (4, 2)) * [w, h]).astype(np.float32)
+            dw, dh = int(rng.integers(10, 140)), int(rng.integers(8, 90))
+        dst = np.array([[0, 0], [dw, 0], [dw, dh], [0, dh]], np.float32)
+        m = cv2.getPerspectiveTransform(quad, dst)
+        out = cv2.warpPerspective(src, m, (dw, dh), flags=cv2.INTER_LINEAR,
+                                  borderMode=cv2.BORDER_REPLICATE)
+        add("warp_perspective", input=name, src=quad.tolist(), dst=dst.tolist(),
+            m=m.ravel().tolist(), width=dw, height=dh, output=save_png(f"warp{i}.png", out))
+
+    # --- perspectiveTransform bodů float64
+    sets = []
+    for _ in range(80):
+        m = rng.normal(size=9) * np.array([1, 0.1, 500, 0.1, 1, 300, 1e-4, 1e-4, 1])
+        pts = rng.uniform(0, 3000, (4, 1, 2))
+        out = cv2.perspectiveTransform(pts, m.reshape(3, 3))
+        sets.append({"m": m.tolist(), "points": pts.reshape(-1, 2).tolist(),
+                     "out": out.reshape(-1, 2).tolist()})
+    add("perspective_transform", sets=sets)
+
+    # --- fitLine DIST_L2 (účaří řádků)
+    sets = []
+    for _ in range(100):
+        n = int(rng.integers(1, 30))
+        x = np.sort(rng.uniform(0, 3000, n))
+        y = rng.uniform(0, 3000) + rng.uniform(-0.2, 0.2) * x + rng.normal(size=n) * 3
+        pts = np.stack([x, y], 1).astype(np.float32)
+        line = cv2.fitLine(pts.reshape(-1, 1, 2), cv2.DIST_L2, 0, 0.01, 0.01).ravel()
+        sets.append({"points": pts.tolist(), "line": line.tolist()})
+    add("fit_line", sets=sets)
+
+    # --- resize INTER_AREA se zvětšením (nízké řádky na výšku 40) a jen vodorovný LINEAR
+    for name, w, h in (("gray.png", 150, 200), ("bgr.png", 230, 180), ("rand_gray.png", 50, 90),
+                       ("bgr.png", 100, 300)):
+        src = cv2.imread(str(OUT / name), cv2.IMREAD_UNCHANGED)
+        out = save_png(f"area_{Path(name).stem}_{w}x{h}.png",
+                       cv2.resize(src, (w, h), interpolation=cv2.INTER_AREA))
+        add("resize_area", input=name, width=w, height=h, output=out)
+    out = save_png("linear_gray_261x157_h.png",
+                   cv2.resize(gray, (261, gray.shape[0]), interpolation=cv2.INTER_LINEAR))
+    add("resize_linear", input="gray.png", width=261, height=int(gray.shape[0]), output=out)
+
+    # --- numpy.percentile nad uint8 (kontrast, prosvítání)
+    sets = []
+    for i in range(40):
+        n = int(rng.integers(1, 500))
+        levels = int(rng.integers(2, 257))
+        a = rng.integers(0, levels, n).astype(np.uint8)
+        qs = [0.5, 3.0, 50.0, 90.0, 95.0, float(rng.uniform(0, 100))]
+        sets.append({"values": a.tolist(), "q": qs, "out": [float(np.percentile(a, q)) for q in qs]})
+    add("percentile_u8", sets=sets)
+
     meta = {"opencv": cv2.__version__, "numpy": np.__version__, "cases": cases}
     (OUT / "cases.json").write_text(json.dumps(meta, separators=(",", ":")) + "\n")
     total = sum(p.stat().st_size for p in OUT.iterdir())

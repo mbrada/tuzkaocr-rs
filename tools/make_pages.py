@@ -197,6 +197,82 @@ def render_spread(seed: int, width: int = 2600, height: int = 1800) -> Image.Ima
     return _scan_finish(page, seed, paper)
 
 
+VERSO = (
+    "Když se v pondělí ráno rozezněly zvony, sešli se rychtáři v hostinci pod lípou "
+    "a radili se, kolik dříví bude třeba na novou lávku. Kovář slíbil železné kramle, "
+    "tesař trámy a hostinský pivo pro všechny, kdo přiloží ruku k dílu. Práce šla "
+    "rychle, neboť počasí přálo a nikdo se nechtěl dát zahanbit před ostatními."
+)
+
+
+def render_showthrough(seed: int, width: int = 1100, height: int = 1400) -> Image.Image:
+    """Stránka s prosvítajícím zrcadlovým textem z rubu: slabé řádky mezi odstavci a pod
+    textem, slabá slova za koncem odstavců (zahození celých řádků i slov na okraji)."""
+    rng = random.Random(seed)
+    paper = 230
+    font = ImageFont.truetype(FONTS["garamond"], 30)
+    line_h = int(30 * 1.5)
+    margin = 100
+    col_w = width - 2 * margin
+
+    # rub: běžný text na stejných účařích, který se pak zrcadlí a ztlumí
+    verso = Image.new("L", (width, height), 255)
+    vdraw = ImageDraw.Draw(verso)
+    y = margin
+    for line in wrap(vdraw, (VERSO + " ") * 4, font, col_w):
+        if y + line_h > height - margin:
+            break
+        vdraw.text((margin, y), line, font=font, fill=0)
+        y += line_h
+    verso = verso.transpose(Image.FLIP_LEFT_RIGHT)
+
+    # líc; rub je vidět v prázdných řádcích a pod textem, za koncem prvního a posledního
+    # odstavce silněji. Za druhým odstavcem je světlá poznámka tužkou.
+    page = Image.new("L", (width, height), paper)
+    draw = ImageDraw.Draw(page)
+    strength = np.zeros((height, width), dtype=np.float32)
+    y = margin
+    paragraphs = [TEXT[:330], TEXT[330:640], TEXT[640:]]
+    for k, paragraph in enumerate(paragraphs):
+        lines = wrap(draw, paragraph, font, col_w)
+        for j, line in enumerate(lines):
+            draw.text((margin, y), line, font=font, fill=rng.randint(20, 40))
+            if j == len(lines) - 1:
+                end = int(margin + draw.textlength(line + " ", font=font))
+                if k == 1:
+                    draw.text((end, y), "viz list 12", font=font, fill=150)
+                else:
+                    strength[y:y + line_h, end:] = 120.0 if k == 0 else 160.0
+            y += line_h
+        strength[y:y + line_h, :] = 62.0
+        y += line_h
+    strength[y:, :] = 62.0
+    recto = np.asarray(page, dtype=np.float32)
+    ink = 1.0 - np.asarray(verso, dtype=np.float32) / 255.0
+    mixed = np.minimum(recto, paper - strength * ink)
+    return _scan_finish(Image.fromarray(np.clip(mixed, 0, 255).astype(np.uint8), "L"), seed, paper)
+
+
+def render_faded(seed: int, width: int = 1100, height: int = 1400) -> Image.Image:
+    """Vybledlá stránka se světlým inkoustem (kontrast stránky `on`/`auto`)."""
+    rng = random.Random(seed)
+    paper = 214
+    page = Image.new("L", (width, height), paper)
+    draw = ImageDraw.Draw(page)
+    font = ImageFont.truetype(FONTS["dejavu"], 24)
+    head = ImageFont.truetype(FONTS["dejavu-bold"], 34)
+    line_h = int(24 * 1.45)
+    margin = 100
+    draw.text((margin, margin), "Kronika obce", font=head, fill=150)
+    y = margin + 70
+    for line in wrap(draw, TEXT + " " + TEXT[:500], font, width - 2 * margin):
+        if y + line_h > height - margin:
+            break
+        draw.text((margin, y), line, font=font, fill=rng.randint(140, 160))
+        y += line_h
+    return _scan_finish(page, seed, paper)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("out_dir", type=Path)
@@ -208,6 +284,8 @@ def main() -> None:
         "synth-dejavu-2col": lambda: render_page(FONTS["dejavu"], 25, 2, 12),
         "synth-news-3col": lambda: render_news(13),
         "synth-spread": lambda: render_spread(14),
+        "synth-showthrough": lambda: render_showthrough(15),
+        "synth-faded": lambda: render_faded(16),
     }
     for name, render in pages.items():
         if args.only and name not in args.only:

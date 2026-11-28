@@ -32,7 +32,7 @@ from tuzkaocr.pipeline import PageProcessor
 
 # Výřezy se liší podle domény (jiný layout model a okraje), takže každá stránka navíc
 # přidává ~100 PNG. Tisk testujeme na textových stránkách, ostatní domény na jedné;
-# novinová stránka a dvojstrana slouží jen testům layoutu.
+# ostatní stránky slouží testům layoutu a celé pipeline.
 DOMAIN_PAGES = {
     "print": ("synth-dejavu-2col", "synth-garamond-1col"),
     "kramarky": ("synth-garamond-1col",),

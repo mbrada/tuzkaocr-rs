@@ -15,6 +15,7 @@ use ort::session::Session;
 use ort::value::{TensorRef, ValueType};
 
 use crate::ctc::{LineResult, greedy_ctc};
+use crate::cv::Mat;
 use crate::error::{Error, Result};
 use crate::vocab::Vocab;
 
@@ -196,6 +197,24 @@ impl Recognizer {
             .iter()
             .map(|l| l.decode(&self.vocab))
             .collect())
+    }
+
+    /// Jako [`run_lines`](Self::run_lines) pro šedotónové výřezy typu [`Mat`] (1 kanál).
+    pub fn run_lines_mat(&self, crops: &[Mat<u8>]) -> Result<Vec<LineResult>> {
+        let imgs = crops
+            .iter()
+            .map(|c| {
+                if c.channels != 1 {
+                    return Err(Error::InvalidInput(format!(
+                        "výřez řádku musí být šedotónový, má {} kanály",
+                        c.channels
+                    )));
+                }
+                GrayImage::from_raw(c.width as u32, c.height as u32, c.data.clone())
+                    .ok_or_else(|| Error::InvalidInput("nekonzistentní rozměry výřezu".into()))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        self.run_lines(&imgs)
     }
 
     pub fn run_line(&self, crop: &GrayImage) -> Result<LineResult> {

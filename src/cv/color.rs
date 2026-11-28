@@ -29,11 +29,45 @@ pub fn gray_to_bgr(src: &Mat<u8>) -> Mat<u8> {
     Mat::from_vec(src.width, src.height, 3, data)
 }
 
-/// Převod obrázku z crate `image` na BGR `Mat` (jako `cv2.imdecode(..., IMREAD_COLOR)`:
-/// šedotónový se zopakuje do tří kanálů, alfa kanál se zahodí).
+/// Převod obrázku z crate `image` na BGR `Mat` jako `cv2.imdecode(..., IMREAD_COLOR)`:
+/// šedotónový se zopakuje do tří kanálů a alfa kanál se zahodí. 16bitové hodnoty se
+/// převádějí zaokrouhlením `v / 257` (tak to dělá OpenCV u TIFF); PNG načtené přes
+/// [`read_bgr`] se zkracuje na horní bajt jako v libpng.
 pub fn bgr_from_image(img: &image::DynamicImage) -> Mat<u8> {
     let rgb = img.to_rgb8();
     let (w, h) = rgb.dimensions();
     let data = rgb.into_raw().chunks_exact(3).flat_map(|p| [p[2], p[1], p[0]]).collect();
     Mat::from_vec(w as usize, h as usize, 3, data)
+}
+
+/// Načte obrázek ze souboru jako BGR (`cv2.imdecode(..., IMREAD_COLOR)`): formát podle
+/// obsahu (PNG, JPEG, TIFF), otočení podle EXIF orientace.
+///
+/// Bitově stejné pixely jako OpenCV dávají bezeztrátové formáty; JPEG dekóduje crate
+/// `image` jinou implementací než libjpeg-turbo v OpenCV, takže se pixely mohou lišit
+/// o jednotku jasu.
+pub fn read_bgr(path: impl AsRef<std::path::Path>) -> crate::Result<Mat<u8>> {
+    use image::{DynamicImage as D, ImageDecoder};
+    let path = path.as_ref();
+    let io_err = |source: std::io::Error| crate::Error::Io { path: path.to_path_buf(), source };
+    let err = |source: image::ImageError| crate::Error::Image { path: path.to_path_buf(), source };
+    let reader = image::ImageReader::open(path).map_err(io_err)?.with_guessed_format().map_err(io_err)?;
+    let is_png = reader.format() == Some(image::ImageFormat::Png);
+    let mut decoder = reader.into_decoder().map_err(err)?;
+    let orientation = decoder.orientation().map_err(err)?;
+    let mut img = D::from_decoder(decoder).map_err(err)?;
+    img.apply_orientation(orientation);
+    let wide = matches!(img, D::ImageLuma16(_) | D::ImageLumaA16(_) | D::ImageRgb16(_) | D::ImageRgba16(_));
+    if is_png && wide {
+        // libpng: png_set_strip_16 (horní bajt)
+        let rgb = img.to_rgb16();
+        let (w, h) = rgb.dimensions();
+        let data = rgb
+            .into_raw()
+            .chunks_exact(3)
+            .flat_map(|p| [(p[2] >> 8) as u8, (p[1] >> 8) as u8, (p[0] >> 8) as u8])
+            .collect();
+        return Ok(Mat::from_vec(w as usize, h as usize, 3, data));
+    }
+    Ok(bgr_from_image(&img))
 }

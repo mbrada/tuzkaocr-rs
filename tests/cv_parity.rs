@@ -198,6 +198,65 @@ fn opencv_and_numpy_primitives() {
                     format!("{} rozdílů, např. f({}) = {} vs {}", bad.len(), x[i], f(x[i]), expected[i])
                 }
             }
+            "warp_perspective" => {
+                let quad = |v: &Value| -> [(f32, f32); 4] {
+                    std::array::from_fn(|i| (num(&v[i][0]) as f32, num(&v[i][1]) as f32))
+                };
+                let m = cv::warp::get_perspective_transform(&quad(&case["src"]), &quad(&case["dst"]));
+                let expected: Vec<f64> = case["m"].as_array().unwrap().iter().map(num).collect();
+                if m.as_slice() != expected.as_slice() {
+                    format!("matice {m:?} vs {expected:?}")
+                } else {
+                    let out = cv::warp::warp_perspective(&img(&case["input"]), &m, uint(&case["width"]), uint(&case["height"]));
+                    diff_count(&out, &img(&case["output"]))
+                }
+            }
+            "perspective_transform" => {
+                let mut bad = Vec::new();
+                for (i, set) in case["sets"].as_array().unwrap().iter().enumerate() {
+                    let m: [f64; 9] = std::array::from_fn(|k| num(&set["m"][k]));
+                    let pts: Vec<(f64, f64)> =
+                        set["points"].as_array().unwrap().iter().map(|p| (num(&p[0]), num(&p[1]))).collect();
+                    let exp: Vec<(f64, f64)> =
+                        set["out"].as_array().unwrap().iter().map(|p| (num(&p[0]), num(&p[1]))).collect();
+                    let got = cv::warp::perspective_transform(&pts, &m);
+                    if got != exp {
+                        bad.push(format!("sada {i}: {got:?} vs {exp:?}"));
+                    }
+                }
+                bad.join("; ")
+            }
+            "fit_line" => {
+                let mut bad = Vec::new();
+                for (i, set) in case["sets"].as_array().unwrap().iter().enumerate() {
+                    let pts: Vec<(f32, f32)> = set["points"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|p| (num(&p[0]) as f32, num(&p[1]) as f32))
+                        .collect();
+                    let exp: Vec<f32> = set["line"].as_array().unwrap().iter().map(|v| num(v) as f32).collect();
+                    let got = cv::warp::fit_line_l2(&pts);
+                    if got.as_slice() != exp.as_slice() {
+                        bad.push(format!("sada {i} ({} bodů): {got:?} vs {exp:?}", pts.len()));
+                    }
+                }
+                bad.join("; ")
+            }
+            "percentile_u8" => {
+                let mut bad = Vec::new();
+                for (i, set) in case["sets"].as_array().unwrap().iter().enumerate() {
+                    let values: Vec<u8> = set["values"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as u8).collect();
+                    let hist = numpy::HistU8::new(values.iter().copied());
+                    for (q, exp) in set["q"].as_array().unwrap().iter().zip(set["out"].as_array().unwrap()) {
+                        let got = hist.percentile(num(q));
+                        if got.to_bits() != num(exp).to_bits() {
+                            bad.push(format!("sada {i} q={q}: {got} vs {exp}"));
+                        }
+                    }
+                }
+                bad.join("; ")
+            }
             other => format!("neznámá operace {other}"),
         };
         if result.is_empty() {

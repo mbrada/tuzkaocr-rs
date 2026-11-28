@@ -1,5 +1,7 @@
 //! Greedy CTC dekódování – port `_greedy_ctc` z `tuzkaocr/ocr/recognizer.py`.
 
+use crate::numpy;
+
 /// Jedno slovo na řádku. Časové indexy jsou v krocích výstupu modelu
 /// (backbone má stride 2, tj. krok `t` odpovídá sloupcům `2t..2t+2` výřezu).
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +27,13 @@ pub struct LineResult {
 /// Index maxima (první při shodě, jako `numpy.argmax`) a maximum softmaxu jednoho
 /// časového kroku.
 pub fn argmax_and_pmax(row: &[f32]) -> (usize, f32) {
+    argmax_and_pmax_buf(row, &mut Vec::new())
+}
+
+/// Jako [`argmax_and_pmax`] s pomocným bufferem. Počítá se přesně jako v upstreamu:
+/// `exp(logits - max)` ve float32 (SIMD exp numpy), součet po dvojicích jako `numpy.sum`
+/// a maximum podílů, které je rovno `max(exp) / součet`.
+fn argmax_and_pmax_buf(row: &[f32], exps: &mut Vec<f32>) -> (usize, f32) {
     let mut best = 0;
     let mut max = f32::NEG_INFINITY;
     for (i, &v) in row.iter().enumerate() {
@@ -33,9 +42,11 @@ pub fn argmax_and_pmax(row: &[f32]) -> (usize, f32) {
             best = i;
         }
     }
-    // softmax(max) = exp(0) / Σ exp(l - max) = 1 / Σ exp(l - max)
-    let sum: f64 = row.iter().map(|&v| f64::from((v - max).exp())).sum();
-    (best, (1.0 / sum) as f32)
+    exps.clear();
+    exps.extend(row.iter().map(|&v| numpy::exp_f32(v - max)));
+    let sum = numpy::sum(exps);
+    let emax = exps.iter().fold(f32::NEG_INFINITY, |a, &b| if b > a { b } else { a });
+    (best, emax / sum)
 }
 
 /// Dekóduje logity tvaru `[time, classes]` (řádkově uložené) na text a slova.
@@ -54,8 +65,9 @@ pub fn greedy_ctc(logits: &[f32], classes: usize, chars: &[String]) -> LineResul
 
     let mut events = Vec::new();
     let mut prev = 0;
+    let mut buf = Vec::with_capacity(classes);
     for (t, row) in logits.chunks_exact(classes).enumerate() {
-        let (idx, p) = argmax_and_pmax(row);
+        let (idx, p) = argmax_and_pmax_buf(row, &mut buf);
         if idx != 0 && idx != prev {
             events.push(Event {
                 ch: chars[idx - 1].as_str(),
@@ -70,7 +82,7 @@ pub fn greedy_ctc(logits: &[f32], classes: usize, chars: &[String]) -> LineResul
     let confidence = if events.is_empty() {
         0.0
     } else {
-        events.iter().map(|e| f64::from(e.p)).sum::<f64>() / events.len() as f64
+        numpy::mean_f64(events.iter().map(|e| f64::from(e.p)))
     };
 
     let mut words = Vec::new();

@@ -243,6 +243,63 @@ pub fn percentile<T: NpFloat>(a: &mut [T], q: f64) -> T {
     }
 }
 
+/// Histogram hodnot `uint8` pro opakované `numpy.percentile` bez řazení.
+/// Celočíselné pole numpy interpoluje ve float64, výsledek je tedy `f64`.
+#[derive(Clone, Debug)]
+pub struct HistU8 {
+    counts: [usize; 256],
+    n: usize,
+}
+
+impl HistU8 {
+    pub fn new(values: impl IntoIterator<Item = u8>) -> Self {
+        let mut counts = [0usize; 256];
+        let mut n = 0;
+        for v in values {
+            counts[v as usize] += 1;
+            n += 1;
+        }
+        Self { counts, n }
+    }
+
+    pub fn len(&self) -> usize {
+        self.n
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.n == 0
+    }
+
+    /// k-tá nejmenší hodnota (od nuly).
+    fn kth(&self, k: usize) -> u8 {
+        let mut seen = 0;
+        for (v, &c) in self.counts.iter().enumerate() {
+            seen += c;
+            if seen > k {
+                return v as u8;
+            }
+        }
+        255
+    }
+
+    /// `numpy.percentile(a, q)` pro pole `uint8` (lineární interpolace).
+    pub fn percentile(&self, q: f64) -> f64 {
+        assert!(self.n > 0, "percentil prázdného pole");
+        let n = self.n;
+        let vi = (n - 1) as f64 * (q / 100.0);
+        let (lo, hi, gamma) = if vi >= (n - 1) as f64 {
+            (n - 1, n - 1, vi + 1.0)
+        } else {
+            let lo = vi.floor();
+            (lo as usize, lo as usize + 1, vi - lo)
+        };
+        let a0 = f64::from(self.kth(lo));
+        let b0 = f64::from(self.kth(hi));
+        let diff = b0 - a0;
+        if gamma >= 0.5 { b0 - diff * (1.0 - gamma) } else { a0 + diff * gamma }
+    }
+}
+
 /// `numpy.quantile(a, q)` – totéž jako [`percentile`] s `q` v intervalu 0..1.
 pub fn quantile<T: NpFloat>(a: &mut [T], q: f64) -> T {
     assert!(!a.is_empty(), "kvantil prázdného pole");

@@ -20,6 +20,13 @@ pub enum Error {
         source: serde_json::Error,
     },
 
+    #[error("nelze načíst obrázek {path}: {source}")]
+    Image {
+        path: PathBuf,
+        #[source]
+        source: image::ImageError,
+    },
+
     /// Model neodpovídá očekávání (chybějící vstup, nesedí počet tříd se slovníkem, …).
     #[error("model {path}: {reason}")]
     Model { path: PathBuf, reason: String },

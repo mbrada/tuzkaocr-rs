@@ -13,6 +13,7 @@ pub mod hull;
 pub mod morph;
 pub mod resize;
 pub mod threshold;
+pub mod warp;
 
 /// Obraz uložený po řádcích s prokládanými kanály (jako `cv::Mat`).
 #[derive(Clone, Debug, PartialEq)]

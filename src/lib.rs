@@ -3,16 +3,30 @@
 //! Rust port enginu [TuzkaOCR](https://github.com/moravianlibrary/TuzkaOCR) (Moravská zemská
 //! knihovna v Brně) pro vložení do nativních aplikací na Linuxu a Windows.
 //!
-//! Stav: hotová je detekce layoutu ([`LayoutDetector`]: řádky, regiony a pořadí čtení)
-//! a rozpoznávání textových řádků ([`Recognizer`]) včetně page-style modelů pro rukopis.
-//! Výřezy řádků ze stránky a výstup ALTO/PAGE XML následují.
+//! Hlavní vstup je [`PageProcessor`]: detekce layoutu ([`LayoutDetector`]), narovnané výřezy
+//! řádků, rozpoznání ([`Recognizer`], včetně page-style modelů pro rukopis), potlačení
+//! prosvítání a výsledek jako bloky, řádky a slova se souřadnicemi ([`Page`]).
+//! Orientace stránky, role bloků a výstup ALTO/PAGE XML následují.
+//!
+//! ```no_run
+//! use tuzka_engine::{Domain, PageProcessor, cv};
+//!
+//! let engine = PageProcessor::for_domain("models", Domain::Print)?;
+//! let page = engine.process(&cv::color::read_bgr("stranka.png")?)?;
+//! print!("{}", page.text());
+//! for line in page.blocks.iter().flat_map(|b| &b.lines) {
+//!     println!("{:?} {:.3} {}", line.bbox, line.conf, line.text);
+//! }
+//! # Ok::<(), tuzka_engine::Error>(())
+//! ```
+//!
+//! Jednotlivé kroky jdou použít i samostatně:
 //!
 //! ```no_run
 //! use tuzka_engine::{Domain, LayoutDetector, Recognizer, RecognizerOptions, cv};
 //!
-//! let page = image::open("stranka.png").unwrap();
 //! let detector = LayoutDetector::from_file("models/dec-B-v2.onnx", &Domain::Print.layout_options())?;
-//! let layout = detector.detect(&cv::color::bgr_from_image(&page))?;
+//! let layout = detector.detect(&cv::color::read_bgr("stranka.png")?)?;
 //! for region in &layout.regions {
 //!     println!("region s {} řádky", region.lines.len());
 //! }
@@ -31,6 +45,7 @@ pub mod cv;
 pub mod error;
 pub mod layout;
 pub mod numpy;
+pub mod pipeline;
 pub mod recognizer;
 pub mod runtime;
 pub mod vocab;
@@ -38,6 +53,7 @@ pub mod vocab;
 pub use ctc::{LineResult, WordSpan};
 pub use error::{Error, Result};
 pub use layout::{Domain, Layout, LayoutDetector, LayoutOptions, ReadingOrder, Region, TextLine};
+pub use pipeline::{BBox, Block, Contrast, Line, Page, PageOptions, PageProcessor, Word};
 pub use image::GrayImage;
 pub use recognizer::{LINE_HEIGHT, LineLogits, Recognizer, RecognizerOptions};
 pub use runtime::shared_environment;

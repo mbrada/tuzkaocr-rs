@@ -9,7 +9,8 @@ repository = "https://github.com/moravianlibrary/TuzkaOCR"
 readme = "README.md"
 
 [dependencies]
-image = { version = "0.25.10", default-features = false, features = ["png"] }
+# Dekodéry obrázků pro načítání stránek (cv::color::read_bgr).
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "tiff"] }
 # api-25 = nejnižší podporovaná verze ONNX Runtime je 1.25 (tu používá upstream TuzkaOCR 1.11).
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-25"] }
 serde = { version = "1.0.229", features = ["derive"] }
