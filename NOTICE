@@ -1,6 +1,8 @@
 tuzka-engine
 Rust port of the TuzkaOCR engine.
 
+Copyright 2026 Miloslav Brada (Rust port)
+
 This product is a derivative work of TuzkaOCR:
 
   TuzkaOCR
