@@ -1,4 +1,4 @@
-//! Čtení archivů `.npz` (zip s poli `.npy`) bez komprese, jak je ukládá `np.savez`.
+//! Čtení archivů `.npz` (zip s poli `.npy` z `np.savez` i `np.savez_compressed`).
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -72,10 +72,6 @@ fn u32_at(b: &[u8], i: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(i..i + 4)?.try_into().ok()?))
 }
 
-fn u64_at(b: &[u8], i: usize) -> Option<u64> {
-    Some(u64::from_le_bytes(b.get(i..i + 8)?.try_into().ok()?))
-}
-
 /// Načte všechna pole z `.npz` (klíč bez přípony `.npy`).
 pub(crate) fn read_npz(path: &Path) -> Result<HashMap<String, NpyArray>> {
     let bytes = std::fs::read(path).map_err(|source| Error::Io { path: path.to_path_buf(), source })?;
@@ -84,61 +80,11 @@ pub(crate) fn read_npz(path: &Path) -> Result<HashMap<String, NpyArray>> {
 }
 
 fn parse_zip(b: &[u8]) -> std::result::Result<HashMap<String, NpyArray>, String> {
-    const EOCD: u32 = 0x0605_4b50;
-    let bad = || "poškozený zip".to_string();
-    let start = b.len().saturating_sub(22 + 65535);
-    let eocd = (start..=b.len().saturating_sub(22)).rev().find(|&i| u32_at(b, i) == Some(EOCD)).ok_or_else(bad)?;
-    let mut entries = u64::from(u16_at(b, eocd + 10).ok_or_else(bad)?);
-    let mut offset = u64::from(u32_at(b, eocd + 16).ok_or_else(bad)?);
-    if offset == 0xFFFF_FFFF || entries == 0xFFFF {
-        // zip64: lokátor těsně před EOCD ukazuje na zip64 EOCD
-        let loc = eocd.checked_sub(20).ok_or_else(bad)?;
-        let rec = u64_at(b, loc + 8).ok_or_else(bad)? as usize;
-        entries = u64_at(b, rec + 32).ok_or_else(bad)?;
-        offset = u64_at(b, rec + 48).ok_or_else(bad)?;
-    }
     let mut out = HashMap::new();
-    let mut p = offset as usize;
-    for _ in 0..entries {
-        if u32_at(b, p) != Some(0x0201_4b50) {
-            return Err(bad());
-        }
-        let method = u16_at(b, p + 10).ok_or_else(bad)?;
-        let mut csize = u64::from(u32_at(b, p + 20).ok_or_else(bad)?);
-        let mut usize_ = u64::from(u32_at(b, p + 24).ok_or_else(bad)?);
-        let name_len = u16_at(b, p + 28).ok_or_else(bad)? as usize;
-        let extra_len = u16_at(b, p + 30).ok_or_else(bad)? as usize;
-        let comment_len = u16_at(b, p + 32).ok_or_else(bad)? as usize;
-        let mut local = u64::from(u32_at(b, p + 42).ok_or_else(bad)?);
-        let name = std::str::from_utf8(b.get(p + 46..p + 46 + name_len).ok_or_else(bad)?).map_err(|_| bad())?;
-        let extra = b.get(p + 46 + name_len..p + 46 + name_len + extra_len).ok_or_else(bad)?;
-        let mut e = 0;
-        while e + 4 <= extra.len() {
-            let id = u16_at(extra, e).ok_or_else(bad)?;
-            let size = u16_at(extra, e + 2).ok_or_else(bad)? as usize;
-            if id == 1 {
-                let mut q = e + 4;
-                for field in [&mut usize_, &mut csize, &mut local] {
-                    if *field == 0xFFFF_FFFF {
-                        *field = u64_at(extra, q).ok_or_else(bad)?;
-                        q += 8;
-                    }
-                }
-            }
-            e += 4 + size;
-        }
-        if method != 0 || csize != usize_ {
-            return Err(format!("{name}: komprimovaná data nejsou podporovaná (uložte přes np.savez)"));
-        }
-        let l = local as usize;
-        if u32_at(b, l) != Some(0x0403_4b50) {
-            return Err(bad());
-        }
-        let data_start = l + 30 + u16_at(b, l + 26).ok_or_else(bad)? as usize + u16_at(b, l + 28).ok_or_else(bad)? as usize;
-        let data = b.get(data_start..data_start + usize_ as usize).ok_or_else(bad)?;
-        let key = name.strip_suffix(".npy").unwrap_or(name).to_string();
-        out.insert(key, parse_npy(data).map_err(|e| format!("{name}: {e}"))?);
-        p += 46 + name_len + extra_len + comment_len;
+    for entry in crate::zip::entries(b)? {
+        let data = crate::zip::read(b, &entry)?;
+        let key = entry.name.strip_suffix(".npy").unwrap_or(&entry.name).to_string();
+        out.insert(key, parse_npy(&data).map_err(|e| format!("{}: {e}", entry.name))?);
     }
     Ok(out)
 }

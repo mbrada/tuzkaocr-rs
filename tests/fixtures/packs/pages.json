@@ -1,0 +1,136 @@
+{
+ "mzk-tisk": {
+  "manifest": {
+   "format": 1,
+   "name": "mzk-tisk",
+   "version": "1.0.0",
+   "title": "MZK tisk",
+   "base": "print",
+   "default": true,
+   "requires_tuzkaocr": ">=1.11.0",
+   "models": {
+    "ocr": "rec-mzk.onnx",
+    "vocab": "vocab.json"
+   },
+   "settings": {
+    "contrast": "on",
+    "showthrough": false
+   },
+   "sha256": {
+    "rec-mzk.onnx": "9fe86ced3a9f136fac7c2aa947d78711e1305a931d9780276fbb3eb451add95a",
+    "vocab.json": "ca5323483ade9e5301fd04036cd487e7b2b8e3241a76a4487dfc3b4234dfcc9f"
+   }
+  },
+  "files": {
+   "rec-mzk.onnx": "rec-E-v7.onnx",
+   "vocab.json": "vocab.json"
+  },
+  "page": "synth-showthrough.png",
+  "config": {
+   "height_scale": 1.0,
+   "crop_endpoint_ext": 0.0,
+   "contrast": "on",
+   "contrast_ink": 120,
+   "showthrough": false,
+   "orientation": "off",
+   "orientation_threshold": 0.9,
+   "orientation_probe": "on",
+   "orientation_recheck": "off",
+   "column_split": false,
+   "reading_order": "columns",
+   "large_text": true,
+   "adaptive_downsample": true,
+   "layout_line_height": 12.0,
+   "domain_name": "mzk-tisk",
+   "domain_version": "1.0.0"
+  },
+  "default_domain": "mzk-tisk",
+  "options": {
+   "dpi": 300,
+   "page_id": "synth-showthrough",
+   "source_file": "synth-showthrough.png",
+   "timestamp": [
+    1767323045,
+    123456
+   ]
+  },
+  "text": "Na samém kraji města stál starý mlýn, k němuž vedla úzká cesta mezi vrbami\nMlynář byl člověk přísný, ale spravedlivý, každé ráno vstával před svítáním,\nobcházel náhon a poslouchal, jak voda šumí pod kolem. V zimě, kdyžřeka\nzamrzla, sedávala celá rodina u kamen a dědeček vyprávěl o časech, kdy seještě\njezdilo do Brna na trh s izor v H2 v šo1 omšbnoq v92\nobilím Děti poslouchaly s otevřenými ústy a praly se na loupežníky, na\nvodníka i na to, pročmá mlýnské kolo právě dvaadvacet lopatek Roku 1847\npřišla velká povodeň, která strhla most i polovinu zahrady, škoda činila přes 3o0\nzlatých Teprve po letech se podařilo vše opravit, a tojen díky pomodi sousedů z\nOřechova, Žabovřesk a Řečkovic Čtenáři nechť prominou, že se zde\nnezniňujeme o všech podrobnostech  kronika z té doby je neúplná a mnohé\nlisty jsou dávno ztraceny J brsoleš lidNla iNoM myh movon n adoil ebud\nAdb\nsbeiqidad nbsden a obid\n\nviz list 12\n",
+  "alto_ndk": [
+   3713560017,
+   35293
+  ],
+  "page_xml": [
+   2923890037,
+   41939
+  ]
+ },
+ "rukopis-test": {
+  "manifest": {
+   "format": 1,
+   "name": "rukopis-test",
+   "version": "0.3.1",
+   "title": "Rukopisy",
+   "base": "handwritten",
+   "default": false,
+   "models": {
+    "ocr": "rec-hw.onnx",
+    "vocab": "vocab.json",
+    "layout": "layout-hw.onnx"
+   },
+   "settings": {
+    "height_scale": 1.1,
+    "large_text": true
+   },
+   "sha256": {
+    "rec-hw.onnx": "3d8f6b771fd86618116f78286095bb3dca97095382fa5ee5e281244aae99e91a",
+    "rec-hw.style.onnx": "3c90de7b5ae846b25cf5293ab7e858c52c6185184e614ab375920274308ad06e",
+    "vocab.json": "ca5323483ade9e5301fd04036cd487e7b2b8e3241a76a4487dfc3b4234dfcc9f",
+    "layout-hw.onnx": "370ecdaa5b39d739c310812b06ef115ca256d82cd17c4f89ba103085b654609c"
+   }
+  },
+  "files": {
+   "rec-hw.onnx": "rec-I-v2.onnx",
+   "rec-hw.style.onnx": "rec-I-v2.style.onnx",
+   "vocab.json": "vocab.json",
+   "layout-hw.onnx": "dec-B-v2h.onnx"
+  },
+  "page": "synth-garamond-1col.png",
+  "config": {
+   "height_scale": 1.1,
+   "crop_endpoint_ext": 0.3,
+   "contrast": "off",
+   "contrast_ink": 120,
+   "showthrough": false,
+   "orientation": "off",
+   "orientation_threshold": 0.9,
+   "orientation_probe": "on",
+   "orientation_recheck": "off",
+   "column_split": true,
+   "reading_order": "basic",
+   "large_text": true,
+   "adaptive_downsample": false,
+   "layout_line_height": 12.0,
+   "domain_name": "rukopis-test",
+   "domain_version": "0.3.1"
+  },
+  "default_domain": "print",
+  "options": {
+   "dpi": 300,
+   "page_id": "synth-garamond-1col",
+   "source_file": "synth-garamond-1col.png",
+   "timestamp": [
+    1767323045,
+    123456
+   ]
+  },
+  "text": "O starém mlýně\n\nNa samém kraji města stál starý mlýn, k němuž vedla úzká cesta mezi vrbami. Mlynář byl člověk\npřísný, ale spravedlivý; každé ráno vstával před svítáním, obcházel náhon a poslouchal, jak voda\nšumí pod kolem. V zimě, když řeka zamrzla, sedávala celá rodina u kamen a dědeček vyprávěl o\nčasech, kdy se ještě jezdilo do Brna na trh s obilím. Děti poslouchaly s otevřenými ústy a ptaly se\nna loupežníky, na vodníka i na to, proč má mlýnské kolo právě dvaadvacet lopatek. Roku 1847\npřišla velká povodeň, která strhla most i polovinu zahrady; škoda činila přes z0o zlatých. Teprve\npo letech se podařilo vše opravit, a to jen díky pomoci sousedů z Ořechova, Žabovřesk a Řečkovic.\nČtenáři nechť prominou, že se zde nezmiňujeme o všech podrobnostech — kronika z té doby je\nneúplná a mnohé listy jsou dávno ztraceny.\n\nNa samém kraji města stál starý mlýn, k němuž vedla úzká cesta mezi vrbami. Mlynář byl člověk\npřísný, ale spravedlivý; každé ráno vstával před svítáním, obcházel náhon a poslouchal, jak voda\nšumí pod kolem. V zimě, když řeka zamrzla, sedávala celá rodina u kamen a dědeček vyprávěl o\nčasech, kdy se ještě jezdilo do Brna na trh s obilím. Děti poslouchaly s otevřenými ústy a ptaly se\nna loupežníky, na vodníka i na to, proč má mlýnské kolo právě dvaadvacet lopatek. Roku 1847\npřišla velká povodeň, která strhla most i polovinu zahrady; škoda činila přes z0o zlatých. Teprve\npo letech se podařilo vše opravit, a to jen díky pomoci sousedů z Ořechova, Žabovřesk a Řečkovic.\nČtenáři nechť prominou, že se zde nezmiňujeme o všech podrobnostech — kronika z té doby je\nneúplná a mnohé listy jsou dávno ztraceny.. Na samém kraji města stál starý mlýn, k němuž vedla\núzká cesta mezi vrbami. Mlynář byl člověk přísný, ale spravedlivý; každé ráno vstával před\nsvítáním, obcházel náhon a poslouchal, jak voda šumí pod kolem. V zimě, když řeka zamrzla,\nsedávala celá rodina u kamen a dědeček vyprávěl o časech, kdy se ještě jezdilo do Brna na trh s\nobilím. Děti poslouchaly s otevřenými ústy a ptaly se na loupežníky, n\n",
+  "alto_ndk": [
+   2849279882,
+   73666
+  ],
+  "page_xml": [
+   3907258266,
+   89396
+  ]
+ }
+}

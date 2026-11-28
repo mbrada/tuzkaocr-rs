@@ -98,7 +98,7 @@ pub fn build_page_xml(page: &Page, opts: &XmlOptions, software: &Software) -> Re
     ]);
     let timestamp = iso_timestamp(opts.created(), false);
     let meta = root.sub("Metadata");
-    meta.sub_text("Creator", format!("TuzkaOCR {}", software.version));
+    meta.sub_text("Creator", xml_safe(&software.creator()));
     meta.sub_text("Created", timestamp.as_str());
     meta.sub_text("LastChange", timestamp.as_str());
     let items = software

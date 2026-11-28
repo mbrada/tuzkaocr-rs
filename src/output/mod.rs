@@ -33,7 +33,17 @@ pub enum AltoProfile {
     Basic,
 }
 
+/// Označení Rust portu ve výstupu (`Rust port tuzka-engine <verze>`).
+pub fn rust_port_label() -> String {
+    format!("Rust port tuzka-engine {}", env!("CARGO_PKG_VERSION"))
+}
+
 /// Software a modely uváděné v metadatech výstupu.
+///
+/// Výchozí hodnota uvádí, že výstup vytvořil Rust port: ALTO má `softwareName`
+/// „TuzkaOCR (Rust port tuzka-engine 0.1.0)“ (v základním profilu `applicationDescription`)
+/// a PAGE XML `Creator` „TuzkaOCR 1.11.1 (Rust port tuzka-engine 0.1.0)“. S `port: None`
+/// je výstup znak po znaku stejný jako z upstreamu.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Software {
     /// Rozpoznávací model (upstream `software_name`, např. `rec-E-v7`).
@@ -44,11 +54,37 @@ pub struct Software {
     pub version: String,
     /// Popis doménového balíčku (`domain <název> <verze>`).
     pub domain: Option<String>,
+    /// Označení portu připojené k názvu software ([`rust_port_label`]); `None` = jako upstream.
+    pub port: Option<String>,
 }
 
 impl Default for Software {
     fn default() -> Self {
-        Self { recognition: "tuzkaocr".into(), layout: None, version: UPSTREAM_VERSION.into(), domain: None }
+        Self {
+            recognition: "tuzkaocr".into(),
+            layout: None,
+            version: UPSTREAM_VERSION.into(),
+            domain: None,
+            port: Some(rust_port_label()),
+        }
+    }
+}
+
+impl Software {
+    /// Název software pro ALTO `softwareName` (`TuzkaOCR`, s portem v závorce).
+    pub(crate) fn name(&self) -> String {
+        match self.port.as_deref().filter(|p| !p.is_empty()) {
+            Some(port) => format!("TuzkaOCR ({port})"),
+            None => "TuzkaOCR".into(),
+        }
+    }
+
+    /// Tvůrce pro PAGE XML `Creator` (`TuzkaOCR <verze>`, s portem v závorce).
+    pub(crate) fn creator(&self) -> String {
+        match self.port.as_deref().filter(|p| !p.is_empty()) {
+            Some(port) => format!("TuzkaOCR {} ({port})", self.version),
+            None => format!("TuzkaOCR {}", self.version),
+        }
     }
 }
 

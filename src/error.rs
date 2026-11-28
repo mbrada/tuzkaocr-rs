@@ -31,6 +31,10 @@ pub enum Error {
     #[error("model {path}: {reason}")]
     Model { path: PathBuf, reason: String },
 
+    /// Vadný doménový balíček (manifest, kontrolní součty, rozbalení `.tpack`).
+    #[error("doménový balíček {}: {reason}", path.display())]
+    DomainPack { path: PathBuf, reason: String },
+
     /// Neplatný vstup od volajícího (např. výřez řádku nemá výšku 40 px).
     #[error("neplatný vstup: {0}")]
     InvalidInput(String),

@@ -16,7 +16,7 @@ Port sleduje upstream na revizi uvedené v [`tools/upstream.txt`](tools/upstream
 | Pipeline stránky (`pipeline.py`): narovnané výřezy řádků, velký text, kontrast (`off`/`on`/`auto`/`line`), potlačení prosvítání (`showthrough.py`), bloky, řádky a slova se souřadnicemi a jistotou, prostý text | ✅ hotovo, se stejným ONNX Runtime bitově shodné s Pythonem |
 | Orientace stránky (`orientation.py`, zkušební rozpoznání a dodatečná kontrola v `pipeline.py`), role řádků (`layout/role.py`), detekce jazyka (`lang.py`) | ✅ hotovo, se stejným ONNX Runtime bitově shodné s Pythonem |
 | Výstup ALTO 4.4 (profily NDK a základní, `alto.py`) a PAGE XML (`pagexml.py`), rozlišení z obrázku (`images.py`) | ✅ hotovo, XML znak po znaku shodné s Pythonem |
-| Doménové balíčky (`domains.py`: `domain.json`, `.tpack`) | ⏳ |
+| Doménové balíčky (`domains.py`): `domain.json` ve složce i `.tpack`, kontrola manifestu a SHA-256, registr balíčků a výchozí doména | ✅ hotovo, kontrola i zpracování s balíčkem shodné s Pythonem |
 
 ## Použití
 
@@ -82,12 +82,47 @@ latina; u krátkých textů a jiných jazyků nic). Čistě převod bez modelů 
 `output::alto::build_alto` a `output::pagexml::build_page_xml`. Profil NDK obsahuje styly
 písma (s rozlišením z obrázku nebo `XmlOptions::dpi`), jistoty slov a znaků, dělení slov
 na konci řádku (`HYP`, `SUBS_CONTENT`), okraje stránky s živým záhlavím a zápatím podle rolí
-a záznam o předzpracování. Jako verzi software uvádí výstup verzi upstreamu, se kterou je
-port shodný (`TuzkaOCR 1.11.1`); změnit ji jde přes `engine.software_mut()`.
+a záznam o předzpracování.
+
+Výstup uvádí, že ho vytvořil Rust port: ALTO má `softwareName` „TuzkaOCR (Rust port
+tuzka-engine 0.1.0)“ (v základním profilu `applicationDescription`), PAGE XML `Creator`
+„TuzkaOCR 1.11.1 (Rust port tuzka-engine 0.1.0)“. Jako `softwareVersion` zůstává verze
+upstreamu, se kterou jsou výsledky shodné (s balíčkem `1.11.1+<balíček>.<verze>`). S
+`engine.software_mut().port = None` je výstup znak po znaku stejný jako z Pythonu.
 
 Upstream při zpracování souboru dává klasifikátoru orientace obrázek načtený rovnou
 v šedi (`cv2.IMREAD_GRAYSCALE`), port převádí načtenou stránku (`cvtColor`). U barevných
 JPEG a PNG se tak vstup klasifikátoru může nepatrně lišit; u šedotónových obrázků je stejný.
+
+### Doménové balíčky
+
+Balíček (`.tpack` nebo složka s `domain.json`) přináší vlastní rozpoznávací model se
+slovníkem, volitelně model layoutu a nastavení, a vychází z vestavěné domény (formát
+popisuje [dokumentace upstreamu](https://github.com/moravianlibrary/TuzkaOCR/blob/main/docs/custom-domains.md)):
+
+```rust
+use tuzka_engine::{PageProcessor, RecognizerOptions};
+use tuzka_engine::domains::{DomainPack, DomainRegistry};
+
+// jeden balíček přímo
+let pack = DomainPack::open("sk-theses.tpack")?;
+let engine = PageProcessor::for_pack("models", &pack, &RecognizerOptions::default())?;
+
+// nebo všechny balíčky z adresáře domén a výběr podle názvu jako v upstreamu
+let registry = DomainRegistry::from_env()?; // TUZKAOCR_DOMAINS_DIR, ~/.local/share/tuzkaocr/domains
+let engine = PageProcessor::for_domain_ref("models", registry.resolve(Some("sk-theses"))?, &RecognizerOptions::default())?;
+```
+
+Kontrola je stejná jako v upstreamu: formát, název, verze, požadovaná verze TuzkaOCR
+(`requires_tuzkaocr` se porovnává s 1.11.1), bezpečné názvy souborů, typy a rozsahy
+nastavení, SHA-256 všech souborů včetně modelu stylu u page-style rozpoznávačů. `.tpack` se
+rozbalí do mezipaměti (`TUZKAOCR_PACK_CACHE`, jinak `<temp>/tuzkaocr-packs`) jen jednou;
+archiv s podadresáři, symbolickými odkazy, nebezpečnými názvy, více než 128 soubory nebo
+přes 500 MB se odmítne. Registr přeskočí vadné balíčky, ale chybu vrátí u vadného výchozího
+balíčku, duplicitních názvů a více výchozích balíčků; `DomainRegistry::check` je
+obdoba `--check-domains`. Na rozdíl od upstreamu registr při načtení nezkouší otevřít modely
+výchozího balíčku; vadný model se ohlásí až při vytvoření `PageProcessor`. Archivy umí port
+rozbalit metodami stored a deflate (tak je vytváří Python i běžné nástroje).
 
 Detekce layoutu (souřadnice jsou v pixelech map detektoru, do původního obrázku se
 převádějí násobením `layout.img_scale`):
@@ -132,6 +167,10 @@ cargo run --release --example ocr -- --models models --domain print tests/fixtur
 
 # ALTO (NDK) s orientací a rolemi do adresáře vystup/ (strana_0012.alto.xml …)
 cargo run --release --example ocr -- --orientation --roles --format alto --out vystup skeny/*.tif
+
+# s doménovým balíčkem ze souboru, nebo nainstalovaným (seznam: --list-domains)
+cargo run --release --example ocr -- --pack sk-theses.tpack --format alto stranka.png
+cargo run --release --example ocr -- --domain sk-theses --format page stranka.png
 
 # layout jako JSON v pixelech obrázku, s náhledem
 cargo run --release --example layout -- --model models/dec-B-v2.onnx --overlay nahled.png \
@@ -227,6 +266,12 @@ a celé zpracování otočených stránek (zkušební rozpoznání, plné zkouš
 kontrola, kontrast, role) včetně ALTO a PAGE XML; v přísném režimu přesně, ve výchozím
 buildu musí sedět úhel, metoda, role a text.
 
+Doménové balíčky (`tests/pack_parity.rs`) se ověřují na 77 případech manifestu (správné
+i vadné složky a archivy) a 6 adresářích s více balíčky proti upstream `_read_manifest`
+a `DomainRegistry`, bez modelů. S modely se sestaví dva balíčky ze skutečných modelů (tisk
+s vlastním nastavením, rukopis s page-style modelem a vlastním layoutem) a porovná se
+nastavení podle `build_domain_config`, text a v přísném režimu přesně ALTO a PAGE XML.
+
 Bez modelů se testy shody přeskočí (s `TUZKA_REQUIRE_MODELS=1` selžou). Jiný adresář modelů:
 `TUZKA_MODELS_DIR`, jiné referenční výstupy rozpoznávání: `TUZKA_RECOGNIZER_FIXTURES`.
 Test primitiv (`cv_parity`) modely nepotřebuje.
@@ -253,12 +298,15 @@ Test primitiv (`cv_parity`) modely nepotřebuje.
   sestavené okrajové případy, `orientation/` otočené stránky a `lang/` a `dpi/` vzorky pro
   detekci jazyka a čtení rozlišení (`tools/gen_output_fixtures.py`, s `--dump DIR` uloží
   i samotná XML). Čas vytvoření je ve výstupech pevný.
+- `tests/fixtures/packs/` obsahuje případy doménových balíčků s výsledky upstreamu
+  (`manifest.json`, `registry.json`, malé `.tpack`) a balíčky ze skutečných modelů
+  s otisky výstupů (`pages.json`); `tools/gen_pack_fixtures.py`.
 - `tests/fixtures/cv/` obsahuje vstupy a výstupy `cv2`/numpy pro test primitiv
   (`tools/gen_cv_fixtures.py`).
 
 ```bash
 UPSTREAM="tuzkaocr @ git+https://github.com/moravianlibrary/TuzkaOCR@$(cut -d' ' -f1 tools/upstream.txt)"
-for script in gen_fixtures gen_layout_fixtures gen_pipeline_fixtures gen_output_fixtures gen_cv_fixtures; do
+for script in gen_fixtures gen_layout_fixtures gen_pipeline_fixtures gen_output_fixtures gen_pack_fixtures gen_cv_fixtures; do
     uv run --no-project --python 3.12 --with "$UPSTREAM" python tools/$script.py
 done
 ```

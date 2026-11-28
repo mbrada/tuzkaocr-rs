@@ -526,12 +526,12 @@ fn emit_text_block(parent: &mut Element, block: &NBlock, bi_style: usize, ctx: &
     }
 }
 
-fn processing_software<'a>(parent: &'a mut Element, version: &str) -> &'a mut Element {
-    let software = parent.sub("processingSoftware");
-    software.sub_text("softwareCreator", "tuzkaocr");
-    software.sub_text("softwareName", "TuzkaOCR");
-    software.sub_text("softwareVersion", version);
-    software
+fn processing_software<'a>(parent: &'a mut Element, software: &Software) -> &'a mut Element {
+    let el = parent.sub("processingSoftware");
+    el.sub_text("softwareCreator", "tuzkaocr");
+    el.sub_text("softwareName", xml_safe(&software.name()));
+    el.sub_text("softwareVersion", software.version.as_str());
+    el
 }
 
 /// ALTO 4.4 stránky jako `build_alto` upstreamu. Jazyk se bere z `opts.language`
@@ -584,7 +584,7 @@ pub fn build_alto(page: &Page, opts: &XmlOptions, software: &Software) -> Result
             }
             p.sub_text("processingStepDescription", xml_safe(&description));
             p.sub_text("processingStepSettings", xml_safe(&settings));
-            processing_software(p, &software.version);
+            processing_software(p, software);
         }
         let steps = software.layout.iter().map(|l| ("IdLayout", "layout", l)).chain([(
             "IdRecognition",
@@ -600,7 +600,7 @@ pub fn build_alto(page: &Page, opts: &XmlOptions, software: &Software) -> Result
                 p.sub_text("processingAgency", xml_safe(a));
             }
             p.sub_text("processingStepDescription", description);
-            let sw = processing_software(p, &software.version);
+            let sw = processing_software(p, software);
             let mut app = format!("{description} model {}", xml_safe(model));
             if let Some(d) = software.domain.as_deref().filter(|d| !d.is_empty()) {
                 app.push(' ');
@@ -623,6 +623,9 @@ pub fn build_alto(page: &Page, opts: &XmlOptions, software: &Software) -> Result
             let sw = step.sub("processingSoftware");
             sw.sub_text("softwareCreator", "tuzkaocr");
             sw.sub_text("softwareName", model.as_str());
+            if let Some(port) = software.port.as_deref().filter(|p| !p.is_empty()) {
+                sw.sub_text("applicationDescription", xml_safe(port));
+            }
         }
     }
 

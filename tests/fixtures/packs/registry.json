@@ -1,0 +1,375 @@
+{
+ "ok": {
+  "entries": {
+   "A-hlavni": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"hlavni\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": true, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   },
+   "b-dalsi.tpack": {
+    "kind": "tpack",
+    "copy": "tpack-stored.tpack"
+   },
+   "c-vadny": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"vadny\", \"version\": \"x\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   },
+   ".skryty": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"skryty\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   },
+   "poznamky.txt": {
+    "kind": "file"
+   },
+   "d-bez-manifestu": {
+    "kind": "dir",
+    "files": {
+     "x.txt": "x"
+    }
+   }
+  },
+  "scan": {
+   "ok": true,
+   "default": "hlavni",
+   "names": [
+    "default",
+    "print",
+    "printed",
+    "kramarky",
+    "handwritten",
+    "hlavni",
+    "sbirka-tpack"
+   ],
+   "statuses": [
+    {
+     "source": "A-hlavni",
+     "name": "hlavni",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": true,
+     "status": "ok"
+    },
+    {
+     "source": "b-dalsi.tpack",
+     "name": "sbirka-tpack",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "ok"
+    },
+    {
+     "source": "c-vadny",
+     "name": "vadny",
+     "version": "x",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "skipped"
+    }
+   ]
+  },
+  "check": {
+   "errors": 1,
+   "default": "hlavni",
+   "statuses": [
+    {
+     "source": "A-hlavni",
+     "name": "hlavni",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": true,
+     "status": "ok"
+    },
+    {
+     "source": "b-dalsi.tpack",
+     "name": "sbirka-tpack",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "ok"
+    },
+    {
+     "source": "c-vadny",
+     "name": "vadny",
+     "version": "x",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "error"
+    }
+   ]
+  }
+ },
+ "no-default": {
+  "entries": {
+   "a": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"prvni\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   },
+   "b": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"druhy\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   }
+  },
+  "scan": {
+   "ok": true,
+   "default": "print",
+   "names": [
+    "default",
+    "print",
+    "printed",
+    "kramarky",
+    "handwritten",
+    "druhy",
+    "prvni"
+   ],
+   "statuses": [
+    {
+     "source": "a",
+     "name": "prvni",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "ok"
+    },
+    {
+     "source": "b",
+     "name": "druhy",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "ok"
+    }
+   ]
+  },
+  "check": {
+   "errors": 0,
+   "default": "print",
+   "statuses": [
+    {
+     "source": "a",
+     "name": "prvni",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "ok"
+    },
+    {
+     "source": "b",
+     "name": "druhy",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "ok"
+    }
+   ]
+  }
+ },
+ "duplicate": {
+  "entries": {
+   "a": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"stejny\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   },
+   "b": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"stejny\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   }
+  },
+  "scan": {
+   "ok": false,
+   "error": "duplicate domain name 'stejny' in a and b"
+  },
+  "check": {
+   "errors": 1,
+   "default": "print",
+   "statuses": [
+    {
+     "source": "a",
+     "name": "stejny",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "error"
+    },
+    {
+     "source": "b",
+     "name": "stejny",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "error"
+    }
+   ]
+  }
+ },
+ "two-defaults": {
+  "entries": {
+   "a": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"prvni\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": true, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   },
+   "b": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"druhy\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": true, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   }
+  },
+  "scan": {
+   "ok": false,
+   "error": "multiple default domain packs: a and b"
+  },
+  "check": {
+   "errors": 1,
+   "default": "print",
+   "statuses": [
+    {
+     "source": "a",
+     "name": "prvni",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": true,
+     "status": "error"
+    },
+    {
+     "source": "b",
+     "name": "druhy",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": true,
+     "status": "error"
+    }
+   ]
+  }
+ },
+ "bad-default": {
+  "entries": {
+   "a": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"prvni\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   },
+   "b": {
+    "kind": "dir",
+    "files": {
+     "vocab.json": "{\"chars\": []}\n",
+     "rec.onnx": "falešný rozpoznávací model\n",
+     "domain.json": "{\"format\": 1, \"name\": \"vadny\", \"version\": \"x\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": true, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+    }
+   }
+  },
+  "scan": {
+   "ok": false,
+   "error": "default domain pack b is invalid: unsupported version 'x'; expected X.Y.Z"
+  },
+  "check": {
+   "errors": 1,
+   "default": "print",
+   "statuses": [
+    {
+     "source": "a",
+     "name": "prvni",
+     "version": "1.2.0",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": false,
+     "status": "ok"
+    },
+    {
+     "source": "b",
+     "name": "vadny",
+     "version": "x",
+     "title": "Sbírka MZK",
+     "base": "print",
+     "ocr_model": "rec.onnx",
+     "default": true,
+     "status": "error"
+    }
+   ]
+  }
+ },
+ "empty": {
+  "entries": {},
+  "scan": {
+   "ok": true,
+   "default": "print",
+   "names": [
+    "default",
+    "print",
+    "printed",
+    "kramarky",
+    "handwritten"
+   ],
+   "statuses": []
+  },
+  "check": {
+   "errors": 0,
+   "default": "print",
+   "statuses": []
+  }
+ }
+}

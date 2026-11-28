@@ -67,6 +67,7 @@ fn software(v: &Value) -> Software {
         layout: v["software"]["layout"].as_str().map(String::from),
         version: UPSTREAM_VERSION.into(),
         domain: None,
+        port: None,
     }
 }
 
@@ -501,6 +502,8 @@ fn orientation_pages() {
         return;
     }
     let mut proc = PageProcessor::for_domain_with(models_dir(), d, &RecognizerOptions::default()).unwrap();
+    // reference je z upstreamu, bez označení Rust portu
+    proc.software_mut().port = None;
     let base = proc.options().clone();
     let mut failures = Vec::new();
     for (name, v) in orientation_cases() {
@@ -603,6 +606,25 @@ fn options_validation() {
     let img = Mat::<u8>::filled(10, 10, 3, 255);
     let prepared = prepare_page(&img, &Domain::Print.page_options()).unwrap();
     assert_eq!(prepared.image.width, 10);
+}
+
+/// Výchozí `Software` uvádí ve výstupu, že jde o Rust port.
+#[test]
+fn rust_port_label() {
+    let cases = read_json(&common::fixtures_dir().join("output/synthetic.json"));
+    let page = synthetic_page(&cases[0]);
+    let sw = Software { recognition: "rec-E-v7".into(), layout: Some("dec-B-v2".into()), ..Software::default() };
+    let label = format!("Rust port tuzka-engine {}", env!("CARGO_PKG_VERSION"));
+    let ndk = alto::build_alto(&page, &XmlOptions::default(), &sw).unwrap();
+    assert!(ndk.contains(&format!("<softwareName>TuzkaOCR ({label})</softwareName>")), "{ndk}");
+    assert!(ndk.contains("<softwareVersion>1.11.1</softwareVersion>"));
+    let basic = alto::build_alto(&page, &XmlOptions { profile: AltoProfile::Basic, ..XmlOptions::default() }, &sw).unwrap();
+    let compact: String = basic.lines().map(str::trim).collect();
+    assert!(compact.contains(&format!(
+        "<softwareName>rec-E-v7</softwareName><applicationDescription>{label}</applicationDescription>"
+    )));
+    let pxml = pagexml::build_page_xml(&page, &XmlOptions::default(), &sw).unwrap();
+    assert!(pxml.contains(&format!("<Creator>TuzkaOCR 1.11.1 ({label})</Creator>")), "{pxml}");
 }
 
 /// `read_image_dpi` nad PNG (`pHYs`), JPEG (JFIF v palcích i cm, EXIF) a TIFF.
@@ -708,6 +730,7 @@ fn synthetic_blocks() {
             layout: sw["layout"].as_str().map(String::from),
             version: sw["version"].as_str().unwrap().into(),
             domain: sw["domain"].as_str().map(String::from),
+            port: None,
         };
         let t = &c["timestamp"];
         let opts = |profile| XmlOptions {

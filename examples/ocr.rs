@@ -2,20 +2,26 @@
 //! Vypíše prostý text (výchozí), ALTO, PAGE XML nebo JSON s bloky, řádky a slovy.
 //!
 //!     cargo run --release --example ocr -- [--models models] \
-//!         [--domain print|kramarky|handwritten] [--contrast off|on|auto|line] \
+//!         [--domain NÁZEV | --pack BALÍČEK.tpack] [--list-domains] [--contrast off|on|auto|line] \
 //!         [--no-showthrough] [--orientation] [--roles] [--threads 4] \
 //!         [--format txt|alto|page|json] [--profile ndk|basic] [--lang cs] [--dpi 300] \
 //!         [--out ADRESÁŘ] stranka.png [další.jpg …]
 //!
 //! S `--out` se výsledek každé stránky uloží do souboru `<název>.txt`, `.alto.xml`,
 //! `.page.xml` nebo `.json`, jinak se vypíše na standardní výstup.
+//!
+//! `--domain` bere vestavěné domény (`print`, `kramarky`, `handwritten`) i balíčky
+//! nainstalované v adresáři domén (`TUZKAOCR_DOMAINS_DIR`, jinak
+//! `~/.local/share/tuzkaocr/domains`); bez něj se použije výchozí doména jako v upstreamu.
+//! `--pack` načte balíček přímo ze souboru nebo složky.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Instant;
 
 use tuzka_engine::cv::color::read_bgr;
-use tuzka_engine::{AltoProfile, Contrast, Domain, OrientationMode, PageProcessor, RecognizerOptions, XmlOptions};
+use tuzka_engine::domains::{DomainPack, DomainRegistry, PackState};
+use tuzka_engine::{AltoProfile, Contrast, OrientationMode, PageProcessor, RecognizerOptions, XmlOptions};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Format {
@@ -27,7 +33,9 @@ enum Format {
 
 struct Args {
     models: PathBuf,
-    domain: Domain,
+    domain: Option<String>,
+    pack: Option<PathBuf>,
+    list_domains: bool,
     contrast: Option<Contrast>,
     showthrough: Option<bool>,
     orientation: bool,
@@ -44,7 +52,9 @@ struct Args {
 fn parse_args() -> Result<Args, String> {
     let mut a = Args {
         models: PathBuf::from("models"),
-        domain: Domain::Print,
+        domain: None,
+        pack: None,
+        list_domains: false,
         contrast: None,
         showthrough: None,
         orientation: false,
@@ -61,14 +71,9 @@ fn parse_args() -> Result<Args, String> {
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--models" => a.models = it.next().ok_or("--models bez hodnoty")?.into(),
-            "--domain" => {
-                a.domain = match it.next().as_deref() {
-                    Some("print") => Domain::Print,
-                    Some("kramarky") => Domain::Kramarky,
-                    Some("handwritten") => Domain::Handwritten,
-                    other => return Err(format!("neznámá doména {other:?}")),
-                }
-            }
+            "--domain" => a.domain = Some(it.next().ok_or("--domain bez hodnoty")?),
+            "--pack" => a.pack = Some(it.next().ok_or("--pack bez hodnoty")?.into()),
+            "--list-domains" => a.list_domains = true,
             "--contrast" => {
                 a.contrast = Some(match it.next().as_deref() {
                     Some("off") => Contrast::Off,
@@ -109,7 +114,7 @@ fn parse_args() -> Result<Args, String> {
             _ => a.pages.push(arg.into()),
         }
     }
-    if a.pages.is_empty() {
+    if a.pages.is_empty() && !a.list_domains {
         return Err("chybí stránka".into());
     }
     Ok(a)
@@ -121,7 +126,7 @@ fn main() -> ExitCode {
         Err(e) => {
             eprintln!("{e}");
             eprintln!(
-                "použití: ocr [--models DIR] [--domain print|kramarky|handwritten] \
+                "použití: ocr [--models DIR] [--domain NÁZEV | --pack BALÍČEK] [--list-domains] \
                  [--contrast off|on|auto|line] [--no-showthrough] [--orientation] [--roles] \
                  [--threads N] [--format txt|alto|page|json] [--profile ndk|basic] [--lang KÓD] \
                  [--dpi N] [--out DIR] STRÁNKA…"
@@ -138,10 +143,46 @@ fn main() -> ExitCode {
     }
 }
 
+fn list_domains(registry: &DomainRegistry) {
+    println!("výchozí doména: {}", registry.default_name());
+    println!("vestavěné: print, kramarky, handwritten");
+    for s in registry.statuses() {
+        let name = s.name.as_deref().unwrap_or("?");
+        match s.state {
+            PackState::Ok => println!(
+                "balíček {name} {} \"{}\" (základ {}){}",
+                s.version.as_deref().unwrap_or(""),
+                s.title.as_deref().unwrap_or(""),
+                s.base.as_deref().unwrap_or(""),
+                if s.default { ", výchozí" } else { "" }
+            ),
+            _ => println!("přeskočeno {}: {}", s.source.display(), s.reason.as_deref().unwrap_or("")),
+        }
+    }
+}
+
 fn run(args: &Args) -> Result<(), Box<dyn std::error::Error>> {
     let rec_opts = RecognizerOptions { threads: args.threads, ..RecognizerOptions::default() };
     let start = Instant::now();
-    let mut proc = PageProcessor::for_domain_with(&args.models, args.domain, &rec_opts)?;
+    let mut proc = match &args.pack {
+        Some(path) => {
+            let pack = DomainPack::open(path)?;
+            for w in &pack.warnings {
+                eprintln!("upozornění: {}: {w}", path.display());
+            }
+            PageProcessor::for_pack(&args.models, &pack, &rec_opts)?
+        }
+        None => {
+            let registry = DomainRegistry::from_env()?;
+            if args.list_domains {
+                list_domains(&registry);
+                if args.pages.is_empty() {
+                    return Ok(());
+                }
+            }
+            PageProcessor::for_domain_ref(&args.models, registry.resolve(args.domain.as_deref())?, &rec_opts)?
+        }
+    };
     let opts = proc.options_mut();
     if let Some(c) = args.contrast {
         opts.contrast = c;

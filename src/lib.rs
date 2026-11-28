@@ -8,6 +8,7 @@
 //! page-style modelů pro rukopis), potlačení prosvítání, role řádků ([`RoleClassifier`])
 //! a výsledek jako bloky, řádky a slova se souřadnicemi ([`Page`]). Ten jde převést na
 //! ALTO nebo PAGE XML ([`output`]) s jazykem určeným z textu ([`LanguageDetector`]).
+//! Vlastní modely a nastavení přinášejí doménové balíčky ([`domains`]).
 //!
 //! ```no_run
 //! use tuzka_engine::{Domain, OrientationMode, PageProcessor, XmlOptions, cv};
@@ -46,6 +47,7 @@
 
 pub mod ctc;
 pub mod cv;
+pub mod domains;
 pub mod error;
 pub mod lang;
 pub mod layout;
@@ -59,8 +61,10 @@ pub mod recognizer;
 pub mod role;
 pub mod runtime;
 pub mod vocab;
+mod zip;
 
 pub use ctc::{LineResult, WordSpan};
+pub use domains::{DomainPack, DomainRegistry};
 pub use error::{Error, Result};
 pub use layout::{Domain, Layout, LayoutDetector, LayoutOptions, ReadingOrder, Region, TextLine};
 pub use lang::LanguageDetector;

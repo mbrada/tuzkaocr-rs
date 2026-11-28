@@ -26,6 +26,7 @@ use crate::cv::Mat;
 use crate::cv::color::{bgr_to_gray, gray_to_bgr};
 use crate::cv::rotate::rot90;
 use crate::cv::warp::{Matrix3, perspective_transform};
+use crate::domains::{DomainPack, DomainRef};
 use crate::error::{Error, Result};
 use crate::lang::{LANG_MODEL, LanguageDetector};
 use crate::layout::{Domain, Layout, LayoutDetector};
@@ -506,6 +507,32 @@ impl PageProcessor {
         let detector = LayoutDetector::from_file(dir.join(domain.layout_model()), &layout_opts)?;
         let recognizer = Recognizer::from_files(dir.join(domain.ocr_model()), dir.join("vocab.json"), rec_opts)?;
         Ok(Self::new(detector, recognizer, domain.page_options()).with_models_dir(dir))
+    }
+
+    /// Engine pro doménový balíček: rozpoznávač a slovník z balíčku, model layoutu
+    /// z balíčku nebo ze základní domény v `models_dir`, nastavení základní domény přepsané
+    /// balíčkem (`build_domain_config`). Modely orientace, rolí a jazyka se berou
+    /// z `models_dir`; výstup uvádí verzi `1.11.1+<balíček>.<verze>` a popis balíčku.
+    pub fn for_pack(models_dir: impl AsRef<Path>, pack: &DomainPack, rec_opts: &RecognizerOptions) -> Result<Self> {
+        let dir = models_dir.as_ref();
+        let mut layout_opts = pack.layout_options();
+        layout_opts.threads = rec_opts.threads;
+        layout_opts.cpu_mem_arena = rec_opts.cpu_mem_arena;
+        let detector = LayoutDetector::from_file(pack.layout_model_path(dir), &layout_opts)?;
+        let recognizer = Recognizer::from_files(pack.ocr_model_path(), pack.vocab_path(), rec_opts)?;
+        let mut proc = Self::new(detector, recognizer, pack.page_options()).with_models_dir(dir);
+        proc.software.version = pack.software_version();
+        proc.software.domain = Some(pack.output_description());
+        Ok(proc)
+    }
+
+    /// Engine pro doménu z [`DomainRegistry`](crate::domains::DomainRegistry)
+    /// (vestavěnou nebo balíček).
+    pub fn for_domain_ref(models_dir: impl AsRef<Path>, domain: DomainRef<'_>, rec_opts: &RecognizerOptions) -> Result<Self> {
+        match domain {
+            DomainRef::Builtin(d) => Self::for_domain_with(models_dir, d, rec_opts),
+            DomainRef::Pack(p) => Self::for_pack(models_dir, p, rec_opts),
+        }
     }
 
     /// Adresář, ze kterého se při první potřebě načtou `orient-A.onnx`, `role-H5.onnx`

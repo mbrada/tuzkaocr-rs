@@ -18,6 +18,10 @@ serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 thiserror = "2.0.21"
 # NFKC (detekce jazyka) a NFKD (ID v ALTO) jako unicodedata.normalize v Pythonu.
 unicode-normalization = "0.1.25"
+# Doménové balíčky: rozbalení .tpack (deflate, CRC32) a kontrolní součty SHA-256.
+crc32fast = "1.5"
+flate2 = "1.1"
+sha2 = "0.10"
 
 [features]
 default = ["download-binaries"]

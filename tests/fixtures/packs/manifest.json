@@ -1,0 +1,1286 @@
+[
+ {
+  "name": "ok-minimal",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "ok-full",
+  "kind": "dir",
+  "files": {
+   "layout.onnx": "falešný model layoutu\n",
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"kramarky\",\n \"default\": true,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\",\n  \"layout\": \"layout.onnx\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\",\n  \"layout.onnx\": \"1f2c1ca64b76c9333be63d10f012fa3aa768d2ea46db60ea3fdaaa7484c637d3\"\n },\n \"description\": \"Vlastní model\",\n \"author\": \"MZK\",\n \"license\": \"CC BY-NC-SA 4.0\",\n \"foo\": 1,\n \"bar\": null,\n \"requires_tuzkaocr\": \">=1.10.0, <2.0.0\",\n \"settings\": {\n  \"orientation\": \"auto\",\n  \"orientation_threshold\": 0.75,\n  \"orientation_probe\": \"off\",\n  \"orientation_recheck\": \"on\",\n  \"contrast\": \"line\",\n  \"contrast_ink\": 90,\n  \"reading_order\": \"basic\",\n  \"height_scale\": 1.25,\n  \"large_text\": false,\n  \"adaptive_downsample\": false,\n  \"showthrough\": false\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "kramarky",
+   "default": true,
+   "requires": ">=1.10.0, <2.0.0",
+   "description": "Vlastní model",
+   "author": "MZK",
+   "license": "CC BY-NC-SA 4.0",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": "layout.onnx"
+   },
+   "settings": {
+    "orientation": "auto",
+    "orientation_threshold": 0.75,
+    "orientation_probe": "off",
+    "orientation_recheck": "on",
+    "contrast": "line",
+    "contrast_ink": 90,
+    "reading_order": "basic",
+    "height_scale": 1.25,
+    "large_text": false,
+    "adaptive_downsample": false,
+    "showthrough": false
+   },
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac",
+    "layout.onnx": "1f2c1ca64b76c9333be63d10f012fa3aa768d2ea46db60ea3fdaaa7484c637d3"
+   }
+  }
+ },
+ {
+  "name": "ok-sidecar",
+  "kind": "dir",
+  "files": {
+   "rec-I.onnx": "falešný page-style model\n",
+   "vocab.json": "{\"chars\": []}\n",
+   "rec-I.style.onnx": "falešný model stylu\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"handwritten\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec-I.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec-I.onnx\": \"92ffa1f6be706a875cc79e466bb893ebfa5a243520a0ce0f8368fcb6061daa0a\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\",\n  \"rec-I.style.onnx\": \"f644cdd95256ff3271d60c66ed4754ca2151e9b6331aa5c49b66fe614bcf5ac0\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "handwritten",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec-I.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec-I.onnx": "92ffa1f6be706a875cc79e466bb893ebfa5a243520a0ce0f8368fcb6061daa0a",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac",
+    "rec-I.style.onnx": "f644cdd95256ff3271d60c66ed4754ca2151e9b6331aa5c49b66fe614bcf5ac0"
+   }
+  }
+ },
+ {
+  "name": "ok-int-for-float",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"height_scale\": 2,\n  \"orientation_threshold\": 1\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {
+    "height_scale": 2.0,
+    "orientation_threshold": 1.0
+   },
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "ok-unicode-version",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"١.٢.٣\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "١.٢.٣",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "ok-requires-eq",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"requires_tuzkaocr\": \"==1.11.1\"\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "==1.11.1",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "ok-requires-star",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"requires_tuzkaocr\": \"*\"\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "ok-layout-null",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\",\n  \"layout\": null\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "ok-extra-checksum",
+  "kind": "dir",
+  "files": {
+   "layout.onnx": "falešný model layoutu\n",
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\",\n  \"layout.onnx\": \"1f2c1ca64b76c9333be63d10f012fa3aa768d2ea46db60ea3fdaaa7484c637d3\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "sbirka-mzk",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac",
+    "layout.onnx": "1f2c1ca64b76c9333be63d10f012fa3aa768d2ea46db60ea3fdaaa7484c637d3"
+   }
+  }
+ },
+ {
+  "name": "err-format-2",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 2,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: format must be 1"
+  }
+ },
+ {
+  "name": "err-format-true",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": true,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: format must be 1"
+  }
+ },
+ {
+  "name": "err-format-float",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\"format\": 1.0, \"name\": \"sbirka-mzk\", \"version\": \"1.2.0\", \"title\": \"Sb\\u00edrka MZK\", \"base\": \"print\", \"default\": false, \"models\": {\"ocr\": \"rec.onnx\", \"vocab\": \"vocab.json\"}, \"sha256\": {\"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\", \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"}}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: format must be 1"
+  }
+ },
+ {
+  "name": "err-format-missing",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: format must be 1"
+  }
+ },
+ {
+  "name": "err-name-builtin",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"print\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: name 'print' is reserved for a built-in domain"
+  }
+ },
+ {
+  "name": "err-name-printed",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"printed\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: name 'printed' is reserved for a built-in domain"
+  }
+ },
+ {
+  "name": "err-name-retired",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"kurrent\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: name 'kurrent' is reserved: the 'kurrent' domain was removed in TuzkaOCR 1.11.0; use 'handwritten', which reads the same material"
+  }
+ },
+ {
+  "name": "err-name-regex",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"Sbirka\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: name must match ^[a-z][a-z0-9_-]{1,31}$"
+  }
+ },
+ {
+  "name": "err-name-short",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"s\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: name must match ^[a-z][a-z0-9_-]{1,31}$"
+  }
+ },
+ {
+  "name": "err-name-long",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"saaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: name must match ^[a-z][a-z0-9_-]{1,31}$"
+  }
+ },
+ {
+  "name": "ok-name-32",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"saaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": true,
+   "name": "saaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "err-version",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unsupported version '1.2'; expected X.Y.Z"
+  }
+ },
+ {
+  "name": "err-version-type",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": 1,\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unsupported version ''; expected X.Y.Z"
+  }
+ },
+ {
+  "name": "err-title",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"  \",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: title must be a non-empty string"
+  }
+ },
+ {
+  "name": "err-title-missing",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: title must be a non-empty string"
+  }
+ },
+ {
+  "name": "err-base",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"printed\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: base must be one of ('print', 'kramarky', 'handwritten')"
+  }
+ },
+ {
+  "name": "err-base-retired",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"kurrent\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: base 'kurrent' is no longer available: the 'kurrent' domain was removed in TuzkaOCR 1.11.0; use 'handwritten', which reads the same material"
+  }
+ },
+ {
+  "name": "err-base-list",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": [\n  \"print\"\n ],\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "TypeError: unhashable type: 'list'"
+  }
+ },
+ {
+  "name": "err-default",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": \"yes\",\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: default must be a boolean"
+  }
+ },
+ {
+  "name": "err-requires",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"requires_tuzkaocr\": \">=2.0.0\"\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: TuzkaOCR 1.11.1 does not satisfy requires_tuzkaocr >=2.0.0"
+  }
+ },
+ {
+  "name": "err-requires-syntax",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"requires_tuzkaocr\": \"~1.0.0\"\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unsupported requires_tuzkaocr clause '~1.0.0'"
+  }
+ },
+ {
+  "name": "err-requires-null",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"requires_tuzkaocr\": null\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: requires_tuzkaocr must be a non-empty version range"
+  }
+ },
+ {
+  "name": "err-requires-empty",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"requires_tuzkaocr\": \" \"\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: requires_tuzkaocr must be a non-empty version range"
+  }
+ },
+ {
+  "name": "err-models-type",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": [\n  \"rec.onnx\"\n ],\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: models must be an object"
+  }
+ },
+ {
+  "name": "err-models-unknown",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\",\n  \"style\": \"x\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unknown models key 'style'"
+  }
+ },
+ {
+  "name": "err-models-vocab-missing",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: models.ocr and models.vocab are required"
+  }
+ },
+ {
+  "name": "err-models-parent",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"../rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: models.ocr must be a plain filename inside the pack"
+  }
+ },
+ {
+  "name": "err-models-slash",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"a/rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: models.ocr must be a plain filename inside the pack"
+  }
+ },
+ {
+  "name": "err-models-backslash",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"a\\\\rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: models.ocr must be a plain filename inside the pack"
+  }
+ },
+ {
+  "name": "err-models-empty",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: models.ocr must be a filename"
+  }
+ },
+ {
+  "name": "err-settings-type",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": [\n  \"x\"\n ]\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: settings must be an object"
+  }
+ },
+ {
+  "name": "err-settings-null",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": null\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: settings must be an object"
+  }
+ },
+ {
+  "name": "err-settings-unknown",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"orientation_recheck_conf\": 0.5\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unknown setting key 'orientation_recheck_conf'"
+  }
+ },
+ {
+  "name": "err-settings-bool",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"showthrough\": \"yes\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: setting showthrough must be a boolean"
+  }
+ },
+ {
+  "name": "err-settings-int",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"contrast_ink\": 1.5\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: setting contrast_ink must be an integer"
+  }
+ },
+ {
+  "name": "err-settings-int-bool",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"contrast_ink\": true\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: setting contrast_ink must be an integer"
+  }
+ },
+ {
+  "name": "err-settings-float-bool",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"height_scale\": true\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: setting height_scale must be a number"
+  }
+ },
+ {
+  "name": "err-settings-height",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"height_scale\": 20\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: invalid settings: Invalid configuration:\n  - TUZKAOCR_HEIGHT_SCALE must be in [0.1, 10.0], got 20.0"
+  }
+ },
+ {
+  "name": "err-settings-threshold",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"orientation_threshold\": 1.5\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: invalid settings: Invalid configuration:\n  - TUZKAOCR_ORIENTATION_THRESHOLD must be in [0, 1], got 1.5"
+  }
+ },
+ {
+  "name": "err-settings-contrast",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"contrast\": \"max\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: invalid settings: Invalid configuration:\n  - TUZKAOCR_CONTRAST must be 'off', 'on', 'auto' or 'line', got 'max'"
+  }
+ },
+ {
+  "name": "err-settings-probe",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"orientation_probe\": \"yes\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: invalid settings: Invalid configuration:\n  - TUZKAOCR_ORIENTATION_PROBE must be 'on' or 'off', got 'yes'"
+  }
+ },
+ {
+  "name": "err-settings-orientation",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"orientation\": \"on\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: invalid settings: Invalid configuration:\n  - TUZKAOCR_ORIENTATION must be 'off' or 'auto', got 'on'"
+  }
+ },
+ {
+  "name": "err-settings-reading",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"reading_order\": \"rows\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: invalid settings: Invalid configuration:\n  - TUZKAOCR_READING_ORDER must be one of ('columns', 'basic'), got 'rows'"
+  }
+ },
+ {
+  "name": "err-settings-ink-negative",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n },\n \"settings\": {\n  \"contrast_ink\": -1\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: invalid settings: Invalid configuration:\n  - TUZKAOCR_CONTRAST_INK must be >=0, got -1"
+  }
+ },
+ {
+  "name": "err-sha-type",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": [\n  \"x\"\n ]\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: sha256 must be an object"
+  }
+ },
+ {
+  "name": "err-sha-missing",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: sha256 is required for vocab.json"
+  }
+ },
+ {
+  "name": "err-sha-upper",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"CBAA3C7B7458A8F5C4B51C8510E4FE48D694953AAE967C43829CCEC58C9D9CCC\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: sha256 for 'rec.onnx' must be a 64-character lowercase hex digest"
+  }
+ },
+ {
+  "name": "err-sha-short",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9cc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: sha256 for 'rec.onnx' must be a 64-character lowercase hex digest"
+  }
+ },
+ {
+  "name": "err-sha-filename",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\",\n  \"a/b\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: models.sha256 must be a plain filename inside the pack"
+  }
+ },
+ {
+  "name": "err-sha-mismatch",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: sha256 mismatch for rec.onnx"
+  }
+ },
+ {
+  "name": "err-sha-file-missing",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\",\n  \"layout.onnx\": \"1f2c1ca64b76c9333be63d10f012fa3aa768d2ea46db60ea3fdaaa7484c637d3\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: missing file layout.onnx"
+  }
+ },
+ {
+  "name": "err-sidecar",
+  "kind": "dir",
+  "files": {
+   "rec-I.onnx": "falešný page-style model\n",
+   "vocab.json": "{\"chars\": []}\n",
+   "rec-I.style.onnx": "falešný model stylu\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec-I.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec-I.onnx\": \"92ffa1f6be706a875cc79e466bb893ebfa5a243520a0ce0f8368fcb6061daa0a\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: sha256 is required for style sidecar rec-I.style.onnx"
+  }
+ },
+ {
+  "name": "err-no-manifest",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: missing domain.json"
+  }
+ },
+ {
+  "name": "err-manifest-list",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "[1, 2]"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: domain.json must contain an object"
+  }
+ },
+ {
+  "name": "err-manifest-json",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\"format\": 1,"
+  },
+  "symlink": null,
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: cannot parse domain.json: Expecting property name enclosed in double quotes: line 1 column 14 (char 13)"
+  }
+ },
+ {
+  "name": "err-manifest-symlink",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": "domain.json",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: domain.json must not be a symlink"
+  }
+ },
+ {
+  "name": "err-model-symlink",
+  "kind": "dir",
+  "files": {
+   "vocab.json": "{\"chars\": []}\n",
+   "rec.onnx": "falešný rozpoznávací model\n",
+   "domain.json": "{\n \"format\": 1,\n \"name\": \"sbirka-mzk\",\n \"version\": \"1.2.0\",\n \"title\": \"Sbírka MZK\",\n \"base\": \"print\",\n \"default\": false,\n \"models\": {\n  \"ocr\": \"rec.onnx\",\n  \"vocab\": \"vocab.json\"\n },\n \"sha256\": {\n  \"rec.onnx\": \"cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc\",\n  \"vocab.json\": \"1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac\"\n }\n}"
+  },
+  "symlink": "rec.onnx",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: missing file rec.onnx"
+  }
+ },
+ {
+  "name": "err-entry-symlink",
+  "kind": "entry-symlink",
+  "target": "ok-minimal",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: pack entry must not be a symlink"
+  }
+ },
+ {
+  "name": "tpack-stored.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": true,
+   "name": "sbirka-tpack",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "tpack-deflate.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": true,
+   "name": "sbirka-tpack",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "tpack-upper.TPACK",
+  "kind": "tpack",
+  "expected": {
+   "ok": true,
+   "name": "sbirka-tpack",
+   "version": "1.2.0",
+   "title": "Sbírka MZK",
+   "base": "print",
+   "default": false,
+   "requires": "*",
+   "description": "",
+   "author": "",
+   "license": "",
+   "models": {
+    "ocr": "rec.onnx",
+    "vocab": "vocab.json",
+    "layout": null
+   },
+   "settings": {},
+   "sha256": {
+    "rec.onnx": "cbaa3c7b7458a8f5c4b51c8510e4fe48d694953aae967c43829ccec58c9d9ccc",
+    "vocab.json": "1aa1993e5e9302e342beaaeb05a0afab0b44ddb09a06b13341e7ba60dcdb98ac"
+   }
+  }
+ },
+ {
+  "name": "err-tpack-dir.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unsafe zip member 'sub/'"
+  }
+ },
+ {
+  "name": "err-tpack-nested.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unsafe zip member 'sub/x.txt'"
+  }
+ },
+ {
+  "name": "err-tpack-symlink.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: symlinks are not allowed in .tpack: 'odkaz'"
+  }
+ },
+ {
+  "name": "err-tpack-dotdot.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: unsafe zip member '..x'"
+  }
+ },
+ {
+  "name": "err-tpack-many.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: zip has 129 members; maximum is 128"
+  }
+ },
+ {
+  "name": "err-tpack-crc.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: cannot extract .tpack: Bad CRC-32 for file 'rec.onnx'"
+  }
+ },
+ {
+  "name": "err-tpack-garbage.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: cannot extract .tpack: File is not a zip file"
+  }
+ },
+ {
+  "name": "err-tpack-bad-manifest.tpack",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: cannot parse domain.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+  }
+ },
+ {
+  "name": "err-suffix.zip",
+  "kind": "tpack",
+  "expected": {
+   "ok": false,
+   "error": "DomainPackError: pack must be a folder or a .tpack file"
+  }
+ }
+]
