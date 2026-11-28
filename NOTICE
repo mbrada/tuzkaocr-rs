@@ -1,0 +1,22 @@
+tuzka-engine
+Rust port of the TuzkaOCR engine.
+
+This product is a derivative work of TuzkaOCR:
+
+  TuzkaOCR
+  Copyright 2026 Filip Bím and Martina Dvořáková
+
+  This product includes software developed by Filip Bím and Martina Dvořáková
+  from the Moravian Library in Brno.
+  https://github.com/moravianlibrary/TuzkaOCR
+
+  TuzkaOCR, developed by Filip Bím and Martina Dvořáková from the
+  Moravian Library in Brno.
+
+The source code was translated from Python to Rust; the algorithms, constants
+and model interfaces follow the upstream revision recorded in tools/upstream.txt.
+The source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The TuzkaOCR model artifacts are NOT part of this repository and are not covered
+by the Apache License. They are licensed under CC BY-NC-SA 4.0 (non-commercial
+use only); see models/LICENSE after running tools/fetch_models.sh.

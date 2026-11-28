@@ -1,0 +1,25 @@
+[package]
+name = "tuzka-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Rust port of the TuzkaOCR engine (layout detection + line recognition) for embedding in native applications"
+license = "Apache-2.0"
+repository = "https://github.com/moravianlibrary/TuzkaOCR"
+readme = "README.md"
+
+[dependencies]
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+# api-25 = nejnižší podporovaná verze ONNX Runtime je 1.25 (tu používá upstream TuzkaOCR 1.11).
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-25"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+
+[features]
+default = ["download-binaries"]
+# Při buildu stáhne předpřipravený ONNX Runtime (sestavení od pyke) a přilinkuje ho.
+download-binaries = ["ort/download-binaries", "ort/tls-native", "ort/copy-dylibs"]
+# ONNX Runtime se načte za běhu z ORT_DYLIB_PATH (např. oficiální build Microsoftu
+# nebo knihovna z Python wheelu onnxruntime – pak výsledky bitově sedí s Pythonem).
+load-dynamic = ["ort/load-dynamic"]
