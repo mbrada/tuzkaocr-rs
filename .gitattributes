@@ -1,0 +1,9 @@
+# Konce řádků LF na všech systémech; referenční data bajt po bajtu beze změn
+# (kontrolní součty v manifestech balíčků, otisky výstupů).
+* text=auto eol=lf
+tests/fixtures/** -text
+*.png binary
+*.tpack binary
+*.zip binary
+*.npz binary
+*.onnx binary

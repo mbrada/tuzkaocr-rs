@@ -1,5 +1,7 @@
 # tuzka-engine
 
+[![CI](https://github.com/mbrada/tuzkaocr-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/mbrada/tuzkaocr-rs/actions/workflows/ci.yml)
+
 Rust port enginu [TuzkaOCR](https://github.com/moravianlibrary/TuzkaOCR) (Moravská zemská knihovna
 v Brně) jako knihovna pro nativní aplikace na Linuxu a Windows. Inference běží přes
 [`ort`](https://ort.pyke.io/) (ONNX Runtime), stejný runtime jako v Python verzi.
@@ -275,6 +277,14 @@ nastavení podle `build_domain_config`, text a v přísném režimu přesně ALT
 Bez modelů se testy shody přeskočí (s `TUZKA_REQUIRE_MODELS=1` selžou). Jiný adresář modelů:
 `TUZKA_MODELS_DIR`, jiné referenční výstupy rozpoznávání: `TUZKA_RECOGNIZER_FIXTURES`.
 Test primitiv (`cv_parity`) modely nepotřebuje.
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) při každém pushi a pull requestu
+spouští:
+- `cargo fmt --check`, clippy pro obě varianty buildu a rustdoc, vše bez varování;
+- výchozí testy na Linuxu i Windows s modely staženými přes `tools/fetch_models.sh`
+  (uložené v cache);
+- přísný test shody s ONNX Runtime 1.25.1 z Python wheelu;
+- překlad s nejnižší podporovanou verzí Rustu (`rust-version`).
 
 ### Referenční data
 

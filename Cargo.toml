@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.92"
 description = "Rust port of the TuzkaOCR engine (layout detection + line recognition) for embedding in native applications"
 license = "Apache-2.0"
-repository = "https://github.com/moravianlibrary/TuzkaOCR"
+repository = "https://github.com/mbrada/tuzkaocr-rs"
 readme = "README.md"
 
 [dependencies]
