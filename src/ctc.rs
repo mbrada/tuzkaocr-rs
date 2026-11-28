@@ -52,10 +52,7 @@ fn argmax_and_pmax_buf(row: &[f32], exps: &mut Vec<f32>) -> (usize, f32) {
 /// Dekóduje logity tvaru `[time, classes]` (řádkově uložené) na text a slova.
 /// `chars` jsou znaky bez blanku; třída `c > 0` odpovídá `chars[c - 1]`.
 pub fn greedy_ctc(logits: &[f32], classes: usize, chars: &[String]) -> LineResult {
-    assert!(
-        classes > 0 && logits.len().is_multiple_of(classes),
-        "logity nemají tvar [time, classes]"
-    );
+    assert!(classes > 0 && logits.len().is_multiple_of(classes), "logity nemají tvar [time, classes]");
 
     struct Event<'a> {
         ch: &'a str,
@@ -69,21 +66,13 @@ pub fn greedy_ctc(logits: &[f32], classes: usize, chars: &[String]) -> LineResul
     for (t, row) in logits.chunks_exact(classes).enumerate() {
         let (idx, p) = argmax_and_pmax_buf(row, &mut buf);
         if idx != 0 && idx != prev {
-            events.push(Event {
-                ch: chars[idx - 1].as_str(),
-                t,
-                p,
-            });
+            events.push(Event { ch: chars[idx - 1].as_str(), t, p });
         }
         prev = idx;
     }
 
     let text: String = events.iter().map(|e| e.ch).collect();
-    let confidence = if events.is_empty() {
-        0.0
-    } else {
-        numpy::mean_f64(events.iter().map(|e| f64::from(e.p)))
-    };
+    let confidence = if events.is_empty() { 0.0 } else { numpy::mean_f64(events.iter().map(|e| f64::from(e.p))) };
 
     let mut words = Vec::new();
     let mut current: Option<WordSpan> = None;
@@ -111,11 +100,7 @@ pub fn greedy_ctc(logits: &[f32], classes: usize, chars: &[String]) -> LineResul
         words.push(word);
     }
 
-    LineResult {
-        text,
-        words,
-        confidence,
-    }
+    LineResult { text, words, confidence }
 }
 
 #[cfg(test)]
@@ -128,9 +113,7 @@ mod tests {
 
     /// Logity, kde v každém kroku vyhrává zadaná třída.
     fn one_hot(seq: &[usize], classes: usize) -> Vec<f32> {
-        seq.iter()
-            .flat_map(|&c| (0..classes).map(move |i| if i == c { 10.0 } else { 0.0 }))
-            .collect()
+        seq.iter().flat_map(|&c| (0..classes).map(move |i| if i == c { 10.0 } else { 0.0 })).collect()
     }
 
     #[test]

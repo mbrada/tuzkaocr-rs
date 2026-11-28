@@ -83,10 +83,7 @@ fn segments_to_rules(segs: &[Rule], lh: f64, chain_dx: f64) -> Vec<Rule> {
     segs.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
     let mut chains: Vec<Rule> = Vec::new();
     for (y, x0, x1) in segs {
-        match chains
-            .iter_mut()
-            .find(|c| (c.0 - y).abs() <= RULE_CHAIN_DY * lh && x0 - c.2 <= chain_dx * lh)
-        {
+        match chains.iter_mut().find(|c| (c.0 - y).abs() <= RULE_CHAIN_DY * lh && x0 - c.2 <= chain_dx * lh) {
             Some(c) => {
                 c.0 = 0.5 * (c.0 + y);
                 c.2 = c.2.max(x1);
@@ -157,16 +154,10 @@ fn profile_rule(
         return None;
     }
     let columns: Vec<f64> = (0..width).filter(|&c| counts[c] > 0).map(|c| c as f64).collect();
-    let centers: Vec<f64> = (0..width)
-        .filter(|&c| counts[c] > 0)
-        .map(|c| wsum[c] as f64 / counts[c] as f64)
-        .collect();
+    let centers: Vec<f64> = (0..width).filter(|&c| counts[c] > 0).map(|c| wsum[c] as f64 / counts[c] as f64).collect();
     let (slope, intercept) = polyfit1(&columns, &centers);
-    let mut residual: Vec<f64> = columns
-        .iter()
-        .zip(&centers)
-        .map(|(&c, &v)| (v - (slope * c + intercept)).abs())
-        .collect();
+    let mut residual: Vec<f64> =
+        columns.iter().zip(&centers).map(|(&c, &v)| (v - (slope * c + intercept)).abs()).collect();
     if slope.abs() > 0.04 || numpy::quantile(&mut residual, 0.95) > 2f64.max(0.25 * lh) {
         return None;
     }
@@ -206,7 +197,13 @@ fn profile_rule(
     })
 }
 
-fn join_profile_runs(binary: &Mat<u8>, mut profiles: Vec<Profile>, lh: f64, chain_dx: f64, local_length: usize) -> Vec<Rule> {
+fn join_profile_runs(
+    binary: &Mat<u8>,
+    mut profiles: Vec<Profile>,
+    lh: f64,
+    chain_dx: f64,
+    local_length: usize,
+) -> Vec<Rule> {
     let max_gap = chain_dx * lh;
     let radius = 2i64.max((0.2 * lh).ceil() as i64);
     let h = binary.height as i64;
@@ -247,11 +244,7 @@ fn join_profile_runs(binary: &Mat<u8>, mut profiles: Vec<Profile>, lh: f64, chai
             }
             let (x0, x1) = (old.1, rule.2);
             let center = cs * (x0 + x1 - 1.0) * 0.5 + ci + 0.5;
-            *chain = Profile {
-                rule: (center, x0, x1),
-                slope: cs,
-                intercept: ci,
-            };
+            *chain = Profile { rule: (center, x0, x1), slope: cs, intercept: ci };
             merged = true;
             break;
         }
@@ -268,9 +261,8 @@ fn profile_runs(binary: &Mat<u8>, lh: f64, chain_dx: f64) -> Vec<Rule> {
     let local_length = 15usize.max((2.0 * lh) as usize).max(min_length / 4);
     let opened = cv::morph::open(binary, local_length, 1);
     let cc = cv::ccl::connected_components(&opened);
-    let rules: Vec<Profile> = (1..cc.count)
-        .filter_map(|c| profile_rule(binary, &cc.labels, c as u32, cc.stats[c], lh, min_length))
-        .collect();
+    let rules: Vec<Profile> =
+        (1..cc.count).filter_map(|c| profile_rule(binary, &cc.labels, c as u32, cc.stats[c], lh, min_length)).collect();
     join_profile_runs(binary, rules, lh, chain_dx, local_length)
 }
 
@@ -293,9 +285,7 @@ fn detect_rules(sep: Option<&Mat<f32>>, lh: f64, gray: Option<&Mat<u8>>, chain_d
             let mut all = segs.clone();
             all.extend(wavy);
             rules.extend(
-                segments_to_rules(&all, lh, chain_dx)
-                    .into_iter()
-                    .filter(|r| r.2 - r.1 >= RULE_SPAN * g.width as f64),
+                segments_to_rules(&all, lh, chain_dx).into_iter().filter(|r| r.2 - r.1 >= RULE_SPAN * g.width as f64),
             );
         }
         return rules;
@@ -327,11 +317,7 @@ impl<'a> Page<'a> {
         let mut sbox = Vec::with_capacity(regions.len());
         let mut large = vec![false; regions.len()];
         for (k, (r, &(x0, y0, x1, y1))) in regions.iter().zip(&boxes).enumerate() {
-            let mut rlh = if r.lines.is_empty() {
-                lh
-            } else {
-                median_f64(r.lines.iter().map(line_height).collect())
-            };
+            let mut rlh = if r.lines.is_empty() { lh } else { median_f64(r.lines.iter().map(line_height).collect()) };
             if rlh >= LARGE * lh {
                 large[k] = true;
             } else {
@@ -341,15 +327,7 @@ impl<'a> Page<'a> {
             let sy = (SHRINK_Y * rlh).min(0.25 * (y1 - y0));
             sbox.push((x0 + sx, y0 + sy, x1 - sx, y1 - sy));
         }
-        let mut page = Page {
-            regions,
-            boxes,
-            sbox,
-            lh,
-            large,
-            rules,
-            text_page: false,
-        };
+        let mut page = Page { regions, boxes, sbox, lh, large, rules, text_page: false };
         let all: Vec<usize> = (0..regions.len()).collect();
         page.text_page = page.body_fraction(&all) >= TEXT_PAGE;
         page
@@ -502,20 +480,14 @@ impl<'a> Page<'a> {
             return None;
         }
         let mean_base = |i: usize| numpy::mean_f64(baselines(&self.regions[i]));
-        let top: Vec<usize> = s
-            .iter()
-            .copied()
-            .filter(|&i| self.boxes[i].1 <= y0 + self.lh && self.one_row(i))
-            .collect();
+        let top: Vec<usize> =
+            s.iter().copied().filter(|&i| self.boxes[i].1 <= y0 + self.lh && self.one_row(i)).collect();
         if top.len() < 2 {
             return None;
         }
         let y_ref = median_f64(top.iter().map(|&i| mean_base(i)).collect());
-        let row: Vec<usize> = s
-            .iter()
-            .copied()
-            .filter(|&i| self.one_row(i) && (mean_base(i) - y_ref).abs() < ROW_DY * self.lh)
-            .collect();
+        let row: Vec<usize> =
+            s.iter().copied().filter(|&i| self.one_row(i) && (mean_base(i) - y_ref).abs() < ROW_DY * self.lh).collect();
         if row.len() < 2 {
             return None;
         }
@@ -532,11 +504,8 @@ impl<'a> Page<'a> {
         if !has_large {
             return None;
         }
-        let head: Vec<usize> = s
-            .iter()
-            .copied()
-            .filter(|&i| !self.large[i] && self.boxes[i].1 < ry1 - 0.5 * self.lh)
-            .collect();
+        let head: Vec<usize> =
+            s.iter().copied().filter(|&i| !self.large[i] && self.boxes[i].1 < ry1 - 0.5 * self.lh).collect();
         let rest: Vec<usize> = s.iter().copied().filter(|i| !head.contains(i)).collect();
         (!head.is_empty() && !rest.is_empty()).then(|| vec![head, rest])
     }
@@ -595,11 +564,8 @@ impl<'a> Page<'a> {
         if rx1.min(px1) - rx0.max(px0) < RULE_SPAN * (px1 - px0) {
             return false;
         }
-        let below: Vec<usize> = s
-            .iter()
-            .copied()
-            .filter(|&i| rx0 <= self.cx(i) && self.cx(i) <= rx1 && self.cy(i) > ry)
-            .collect();
+        let below: Vec<usize> =
+            s.iter().copied().filter(|&i| rx0 <= self.cx(i) && self.cx(i) <= rx1 && self.cy(i) > ry).collect();
         !below.is_empty() && self.body_fraction(&below) >= TEXT_PAGE
     }
 
@@ -621,10 +587,7 @@ impl<'a> Page<'a> {
         if lhs.is_empty() {
             return 0.0;
         }
-        let body = lhs
-            .iter()
-            .filter(|&&v| ORPHAN_LH.0 * self.lh <= v && v <= ORPHAN_LH.1 * self.lh)
-            .count();
+        let body = lhs.iter().filter(|&&v| ORPHAN_LH.0 * self.lh <= v && v <= ORPHAN_LH.1 * self.lh).count();
         body as f64 / lhs.len() as f64
     }
 
@@ -704,8 +667,7 @@ impl<'a> Page<'a> {
 
     fn within_columns(&self, rows: &[usize], c: &[usize]) -> bool {
         let mids: Vec<f64> = self.xgaps(c).iter().map(|(a, b)| 0.5 * (a + b)).collect();
-        rows.iter()
-            .all(|&i| !mids.iter().any(|&m| self.sbox[i].0 < m && m < self.sbox[i].2))
+        rows.iter().all(|&i| !mids.iter().any(|&m| self.sbox[i].0 < m && m < self.sbox[i].2))
     }
 
     fn fallback(&self, s: &[usize]) -> Vec<usize> {
@@ -744,11 +706,7 @@ fn line_stats(r: &Region) -> LineStats {
     ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let xr: Vec<(f64, f64)> = r.lines.iter().map(line_x_range).collect();
     let lh = median_f64(r.lines.iter().map(line_height).collect());
-    let pitch = if ys.len() >= 2 {
-        median_f64(ys.windows(2).map(|w| w[1] - w[0]).collect())
-    } else {
-        lh
-    };
+    let pitch = if ys.len() >= 2 { median_f64(ys.windows(2).map(|w| w[1] - w[0]).collect()) } else { lh };
     LineStats {
         x0: xr.iter().map(|v| v.0).fold(f64::INFINITY, f64::min),
         x0body: median_f64(xr.iter().map(|v| v.0).collect()),
@@ -761,9 +719,7 @@ fn line_stats(r: &Region) -> LineStats {
 
 fn rule_between(sa: &LineStats, sb: &LineStats, rules: &[Rule]) -> bool {
     let (a_last, b_first) = (*sa.ys.last().unwrap(), sb.ys[0]);
-    rules
-        .iter()
-        .any(|&(ry, rx0, rx1)| a_last < ry && ry < b_first && rx1.min(sb.x1) - rx0.max(sb.x0) > 0.0)
+    rules.iter().any(|&(ry, rx0, rx1)| a_last < ry && ry < b_first && rx1.min(sb.x1) - rx0.max(sb.x0) > 0.0)
 }
 
 fn first_line_of_next(b: usize, st: &[Option<LineStats>], absorbed: &[bool]) -> bool {
@@ -794,10 +750,7 @@ fn attach_orphans(mut regions: Vec<Region>, rules: &[Rule]) -> Vec<Region> {
     if n < 2 {
         return regions;
     }
-    let mut st: Vec<Option<LineStats>> = regions
-        .iter()
-        .map(|r| (!r.lines.is_empty()).then(|| line_stats(r)))
-        .collect();
+    let mut st: Vec<Option<LineStats>> = regions.iter().map(|r| (!r.lines.is_empty()).then(|| line_stats(r))).collect();
     let first_y = |s: &Option<LineStats>| s.as_ref().map_or(0.0, |s| s.ys[0]);
     let mut order: Vec<usize> = (0..n).collect();
     order.sort_by(|&a, &b| first_y(&st[a]).partial_cmp(&first_y(&st[b])).unwrap());
@@ -843,12 +796,7 @@ fn attach_orphans(mut regions: Vec<Region>, rules: &[Rule]) -> Vec<Region> {
         st[best] = Some(line_stats(&regions[best]));
         absorbed[b] = true;
     }
-    regions
-        .into_iter()
-        .enumerate()
-        .filter(|(i, _)| !absorbed[*i])
-        .map(|(_, r)| r)
-        .collect()
+    regions.into_iter().enumerate().filter(|(i, _)| !absorbed[*i]).map(|(_, r)| r).collect()
 }
 
 fn gray_for<'a>(sep: &Mat<f32>, gray: Option<&'a Mat<u8>>) -> Option<&'a Mat<u8>> {

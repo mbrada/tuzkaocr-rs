@@ -85,10 +85,7 @@ pub fn region_hull(lines: &[TextLine]) -> Vec<Point> {
         return pts;
     }
     let pts32: Vec<(f32, f32)> = pts.iter().map(|p| (p.x as f32, p.y as f32)).collect();
-    convex_hull(&pts32)
-        .into_iter()
-        .map(|(x, y)| Point::new(f64::from(x).trunc(), f64::from(y).trunc()))
-        .collect()
+    convex_hull(&pts32).into_iter().map(|(x, y)| Point::new(f64::from(x).trunc(), f64::from(y).trunc())).collect()
 }
 
 /// `_resample_baseline`: medián y pro každé x, pak nejvýš `max_pts` rovnoměrně
@@ -121,9 +118,6 @@ pub fn resample_baseline(xs: &[f64], ys: &[f64], max_pts: usize) -> Option<Vec<P
     }
     let k = (n / 10).min(max_pts).max(2);
     Some(
-        numpy::linspace_indices(n, k)
-            .into_iter()
-            .map(|s| Point::new(ux[s].trunc(), uy[s].round_ties_even()))
-            .collect(),
+        numpy::linspace_indices(n, k).into_iter().map(|s| Point::new(ux[s].trunc(), uy[s].round_ties_even())).collect(),
     )
 }

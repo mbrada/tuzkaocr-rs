@@ -135,10 +135,7 @@ impl LayoutDetector {
             .inputs()
             .first()
             .map(|i| i.name().to_string())
-            .ok_or_else(|| Error::Model {
-                path: path.to_path_buf(),
-                reason: "model nemá vstup".into(),
-            })?;
+            .ok_or_else(|| Error::Model { path: path.to_path_buf(), reason: "model nemá vstup".into() })?;
         let mut det = Self {
             session: Mutex::new(session),
             input,
@@ -274,10 +271,7 @@ impl LayoutDetector {
     /// Detekce s pevným zmenšením (`downsample`); vypíná adaptivní zmenšení i velký text.
     pub fn detect_with(&self, img: &Mat<u8>, downsample: Option<usize>) -> Result<Layout> {
         if img.channels != 3 {
-            return Err(Error::InvalidInput(format!(
-                "detektor čeká obraz BGR se 3 kanály, má {}",
-                img.channels
-            )));
+            return Err(Error::InvalidInput(format!("detektor čeká obraz BGR se 3 kanály, má {}", img.channels)));
         }
         if img.width == 0 || img.height == 0 {
             return Err(Error::InvalidInput("prázdný obrázek".into()));

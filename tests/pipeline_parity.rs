@@ -126,7 +126,12 @@ fn crops() {
         let diff = match crop_case(&case) {
             Ok((_, lines, _)) => {
                 let d = crops_diff(&lines, &case.v);
-                eprintln!("{}: {} výřezů{}", case.label(), lines.len(), if d.is_empty() { ", přesně".into() } else { format!(", {d}") });
+                eprintln!(
+                    "{}: {} výřezů{}",
+                    case.label(),
+                    lines.len(),
+                    if d.is_empty() { ", přesně".into() } else { format!(", {d}") }
+                );
                 d
             }
             Err(e) => e,
@@ -172,7 +177,12 @@ fn blocks() {
         if diff.is_empty() && page.text() != v["text"].as_str().unwrap() {
             diff = "prostý text se liší".into();
         }
-        eprintln!("{}: {} bloků{}", case.label(), page.blocks.len(), if diff.is_empty() { ", přesně".into() } else { format!(", {diff}") });
+        eprintln!(
+            "{}: {} bloků{}",
+            case.label(),
+            page.blocks.len(),
+            if diff.is_empty() { ", přesně".into() } else { format!(", {diff}") }
+        );
         if !diff.is_empty() {
             failures.push(format!("{}: {diff}", case.label()));
         }

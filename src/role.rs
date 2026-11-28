@@ -43,9 +43,7 @@ pub fn threshold(role: Role) -> f32 {
 fn is_number_like(t: &str) -> bool {
     !t.is_empty()
         && t.chars().all(|c| {
-            py::is_decimal(c)
-                || py::is_space(c)
-                || "IVXLCDMivxlcdm.-\u{2013}\u{2014}\u{130}\u{131}".contains(c)
+            py::is_decimal(c) || py::is_space(c) || "IVXLCDMivxlcdm.-\u{2013}\u{2014}\u{130}\u{131}".contains(c)
         })
 }
 
@@ -194,7 +192,12 @@ impl RoleClassifier {
         Self::new_in(&shared_environment()?, model_path, threads, cpu_mem_arena)
     }
 
-    pub fn new_in(env: &Environment, model_path: impl AsRef<Path>, threads: usize, cpu_mem_arena: bool) -> Result<Self> {
+    pub fn new_in(
+        env: &Environment,
+        model_path: impl AsRef<Path>,
+        threads: usize,
+        cpu_mem_arena: bool,
+    ) -> Result<Self> {
         let path = model_path.as_ref();
         let session = build_session(env, path, threads, cpu_mem_arena)?;
         let names: Vec<&str> = session.inputs().iter().map(|i| i.name()).collect();

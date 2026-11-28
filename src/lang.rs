@@ -99,8 +99,14 @@ impl LanguageDetector {
             r.map_err(|e| Error::Model { path: path.to_path_buf(), reason: format!("{key}: {e}") })
         }
         let classes = wrap(get("classes")?.strings(), "classes", path)?;
-        let n_features = *wrap(get("n_features")?.i64s(), "n_features", path)?.first().ok_or_else(|| err("prázdné n_features".into()))?;
-        let threshold = f64::from(*wrap(get("threshold")?.f32s(), "threshold", path)?.first().ok_or_else(|| err("prázdný threshold".into()))?);
+        let n_features = *wrap(get("n_features")?.i64s(), "n_features", path)?
+            .first()
+            .ok_or_else(|| err("prázdné n_features".into()))?;
+        let threshold = f64::from(
+            *wrap(get("threshold")?.f32s(), "threshold", path)?
+                .first()
+                .ok_or_else(|| err("prázdný threshold".into()))?,
+        );
         let raw: &NpyArray = get("weights")?;
         let w = wrap(raw.i8s(), "weights", path)?;
         let scales = wrap(get("scales")?.f32s(), "scales", path)?;
@@ -118,7 +124,8 @@ impl LanguageDetector {
         let weights = w.iter().enumerate().map(|(i, &v)| f32::from(v) * scales[i % k]).collect();
 
         let lex: serde_json::Value = serde_json::from_str(&lexicon).map_err(|e| err(format!("lexicon: {e}")))?;
-        let languages: Vec<String> = serde_json::from_value(lex["languages"].clone()).map_err(|e| err(format!("lexicon: {e}")))?;
+        let languages: Vec<String> =
+            serde_json::from_value(lex["languages"].clone()).map_err(|e| err(format!("lexicon: {e}")))?;
         if languages != classes {
             return Err(err("jazyky lexikonu neodpovídají třídám modelu".into()));
         }

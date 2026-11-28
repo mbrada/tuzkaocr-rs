@@ -57,7 +57,9 @@ pub const MAX_PACK_MEMBERS: usize = 128;
 /// Zpráva o zrušené doméně (`retired_domain_message`).
 pub fn retired_domain_message(name: &str) -> Option<String> {
     RETIRED_DOMAINS.iter().find(|r| r.0 == name).map(|(name, version, replacement)| {
-        format!("doména {name:?} byla zrušena v TuzkaOCR {version}; použijte {replacement:?}, která čte stejný materiál")
+        format!(
+            "doména {name:?} byla zrušena v TuzkaOCR {version}; použijte {replacement:?}, která čte stejný materiál"
+        )
     })
 }
 
@@ -114,9 +116,8 @@ impl PackSettings {
                 return Err(format!("neznámé nastavení {name:?}"));
             }
             let boolean = || value.as_bool().ok_or(format!("nastavení {name} musí být true/false"));
-            let number = || {
-                value.as_f64().filter(|_| value.is_number()).ok_or(format!("nastavení {name} musí být číslo"))
-            };
+            let number =
+                || value.as_f64().filter(|_| value.is_number()).ok_or(format!("nastavení {name} musí být číslo"));
             let string = || value.as_str().ok_or(format!("nastavení {name} musí být řetězec"));
             let on_off = |what: &str| match string()? {
                 "on" => Ok(true),
@@ -128,7 +129,11 @@ impl PackSettings {
                     s.orientation = Some(match string()? {
                         "off" => OrientationMode::Off,
                         "auto" => OrientationMode::Auto,
-                        other => return Err(format!("neplatné nastavení: orientation musí být 'off' nebo 'auto', je {other:?}")),
+                        other => {
+                            return Err(format!(
+                                "neplatné nastavení: orientation musí být 'off' nebo 'auto', je {other:?}"
+                            ));
+                        }
                     })
                 }
                 "orientation_threshold" => s.orientation_threshold = Some(number()?),
@@ -369,11 +374,7 @@ fn pack_directory(source: &Path, cache: &Path) -> std::result::Result<PathBuf, S
     let mut total = 0u64;
     for e in &entries {
         let n = &e.name;
-        if n.is_empty()
-            || n.contains(['/', '\\'])
-            || n.contains("..")
-            || n == "."
-            || (cfg!(windows) && n.contains(':'))
+        if n.is_empty() || n.contains(['/', '\\']) || n.contains("..") || n == "." || (cfg!(windows) && n.contains(':'))
         {
             return Err(if e.is_dir() {
                 format!("v .tpack nejsou povolené podadresáře: {n:?}")
@@ -499,7 +500,8 @@ impl DomainPack {
         }
         let requires = requires_value.as_str().unwrap_or("*").to_string();
         let models = obj.get("models").and_then(Value::as_object).ok_or("models musí být objekt")?;
-        let mut unknown: Vec<&String> = models.keys().filter(|k| !["ocr", "vocab", "layout"].contains(&k.as_str())).collect();
+        let mut unknown: Vec<&String> =
+            models.keys().filter(|k| !["ocr", "vocab", "layout"].contains(&k.as_str())).collect();
         unknown.sort();
         if let Some(k) = unknown.first() {
             return Err(format!("neznámý klíč models {k:?}"));
@@ -737,7 +739,8 @@ impl DomainRegistry {
             if fname.starts_with('.') {
                 continue;
             }
-            let is_tpack = source.is_file() && source.extension().is_some_and(|e| e.to_string_lossy().to_lowercase() == "tpack");
+            let is_tpack =
+                source.is_file() && source.extension().is_some_and(|e| e.to_string_lossy().to_lowercase() == "tpack");
             let is_dir_pack = source.is_dir() && source.join("domain.json").is_file();
             if !is_tpack && !is_dir_pack {
                 continue;
@@ -763,7 +766,8 @@ impl DomainRegistry {
                 status.version = s("version");
                 status.title = s("title");
                 status.base = s("base");
-                status.ocr_model = raw.get("models").and_then(|m| m.get("ocr")).and_then(Value::as_str).map(String::from);
+                status.ocr_model =
+                    raw.get("models").and_then(|m| m.get("ocr")).and_then(Value::as_str).map(String::from);
                 status.default = raw.get("default") == Some(&Value::Bool(true));
             }
             match DomainPack::read_manifest(&source, cache) {
@@ -783,7 +787,10 @@ impl DomainRegistry {
                     if check {
                         self.errors.push(format!("{fname}: {reason}"));
                     } else if status.default {
-                        return Err(pack_error(&source, format!("výchozí doménový balíček {fname} je vadný: {reason}")));
+                        return Err(pack_error(
+                            &source,
+                            format!("výchozí doménový balíček {fname} je vadný: {reason}"),
+                        ));
                     }
                 }
             }
@@ -903,9 +910,8 @@ impl DomainRegistry {
             return Ok(DomainRef::Builtin(d));
         }
         self.pack(name).map(DomainRef::Pack).ok_or_else(|| {
-            let msg = retired_domain_message(name).unwrap_or_else(|| {
-                format!("neznámá doména {name:?}; dostupné: {}", self.names().join(", "))
-            });
+            let msg = retired_domain_message(name)
+                .unwrap_or_else(|| format!("neznámá doména {name:?}; dostupné: {}", self.names().join(", ")));
             Error::InvalidInput(msg)
         })
     }

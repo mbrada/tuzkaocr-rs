@@ -20,10 +20,7 @@ pub fn shared_environment() -> Result<Environment> {
     if let Some(env) = guard.as_ref() {
         return Ok(env.clone());
     }
-    let env = ort::init()
-        .with_name("tuzka-engine")
-        .with_telemetry(false)
-        .build()?;
+    let env = ort::init().with_name("tuzka-engine").with_telemetry(false).build()?;
     *guard = Some(env.clone());
     Ok(env)
 }

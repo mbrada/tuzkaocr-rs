@@ -66,16 +66,16 @@ mod zip;
 pub use ctc::{LineResult, WordSpan};
 pub use domains::{DomainPack, DomainRegistry};
 pub use error::{Error, Result};
-pub use layout::{Domain, Layout, LayoutDetector, LayoutOptions, ReadingOrder, Region, TextLine};
+pub use image::GrayImage;
 pub use lang::LanguageDetector;
+pub use layout::{Domain, Layout, LayoutDetector, LayoutOptions, ReadingOrder, Region, TextLine};
 pub use orientation::OrientationClassifier;
 pub use output::{AltoProfile, Software, XmlOptions};
 pub use pipeline::{
-    BBox, Block, Contrast, Line, OrientationMethod, OrientationMode, Page, PageOptions, PageOrientation,
-    PageProcessor, Preprocessing, Role, Space, Word,
+    BBox, Block, Contrast, Line, OrientationMethod, OrientationMode, Page, PageOptions, PageOrientation, PageProcessor,
+    Preprocessing, Role, Space, Word,
 };
-pub use role::RoleClassifier;
-pub use image::GrayImage;
 pub use recognizer::{LINE_HEIGHT, LineLogits, Recognizer, RecognizerOptions};
+pub use role::RoleClassifier;
 pub use runtime::shared_environment;
 pub use vocab::Vocab;

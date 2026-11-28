@@ -22,8 +22,7 @@ pub fn models_dir() -> PathBuf {
 }
 
 pub fn read_json(path: &Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display())))
-        .unwrap()
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))).unwrap()
 }
 
 /// Případ: adresář (doména nebo varianta), stránka, reference.
@@ -155,7 +154,12 @@ pub fn result(v: &Value) -> LineResult {
                 t_start: w[1].as_u64().unwrap() as usize,
                 t_end: w[2].as_u64().unwrap() as usize,
                 char_ts: w[3].as_array().unwrap().iter().map(|t| t.as_u64().unwrap() as usize).collect(),
-                char_conf: w[4].as_array().unwrap().iter().map(|b| f32::from_bits(b.as_u64().unwrap() as u32)).collect(),
+                char_conf: w[4]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|b| f32::from_bits(b.as_u64().unwrap() as u32))
+                    .collect(),
             })
             .collect(),
     }
@@ -234,4 +238,3 @@ pub fn edit_distance(a: &str, b: &str) -> usize {
     }
     prev[b.len()]
 }
-

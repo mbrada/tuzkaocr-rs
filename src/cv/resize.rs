@@ -30,20 +30,13 @@ pub fn resize_scale(src: &Mat<u8>, fx: f64, fy: f64, interp: Interpolation) -> M
     hal_resize(src, dw, dh, fx, fy, interp)
 }
 
-fn hal_resize(
-    src: &Mat<u8>,
-    dw: usize,
-    dh: usize,
-    inv_sx: f64,
-    inv_sy: f64,
-    mut interp: Interpolation,
-) -> Mat<u8> {
+fn hal_resize(src: &Mat<u8>, dw: usize, dh: usize, inv_sx: f64, inv_sy: f64, mut interp: Interpolation) -> Mat<u8> {
     let scale_x = 1.0 / inv_sx;
     let scale_y = 1.0 / inv_sy;
     let iscale_x = cv_round(scale_x);
     let iscale_y = cv_round(scale_y);
-    let is_area_fast = (scale_x - f64::from(iscale_x)).abs() < f64::EPSILON
-        && (scale_y - f64::from(iscale_y)).abs() < f64::EPSILON;
+    let is_area_fast =
+        (scale_x - f64::from(iscale_x)).abs() < f64::EPSILON && (scale_y - f64::from(iscale_y)).abs() < f64::EPSILON;
 
     if interp == Interpolation::Linear && is_area_fast && iscale_x == 2 && iscale_y == 2 {
         interp = Interpolation::Area;
@@ -150,11 +143,7 @@ fn area_tab(ssize: usize, dsize: usize, cn: usize, scale: f64) -> Vec<Decimate> 
             });
         }
         for sx in sx1..sx2 {
-            tab.push(Decimate {
-                di: dx * cn,
-                si: sx as usize * cn,
-                alpha: (1.0 / cell_width) as f32,
-            });
+            tab.push(Decimate { di: dx * cn, si: sx as usize * cn, alpha: (1.0 / cell_width) as f32 });
         }
         if fsx2 - sx2 as f64 > 1e-3 {
             tab.push(Decimate {
@@ -362,8 +351,9 @@ pub fn pyr_down(src: &Mat<u8>) -> Mat<u8> {
         .collect();
     let mut dst = Mat::new(dw, dh, cn);
     for y in 0..dh {
-        let rs: [usize; 5] =
-            std::array::from_fn(|i| border_interpolate(2 * y as isize + i as isize - 2, src.height, Border::Reflect101));
+        let rs: [usize; 5] = std::array::from_fn(|i| {
+            border_interpolate(2 * y as isize + i as isize - 2, src.height, Border::Reflect101)
+        });
         let out = dst.row_mut(y);
         for (e, d) in out.iter_mut().enumerate() {
             let v: i32 = (0..5).map(|i| W[i] * hrows[rs[i]][e]).sum();

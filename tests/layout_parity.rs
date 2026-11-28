@@ -21,11 +21,7 @@ fn models_dir() -> PathBuf {
 }
 
 fn points(v: &Value) -> Vec<Point> {
-    v.as_array()
-        .unwrap()
-        .iter()
-        .map(|p| Point::new(p[0].as_f64().unwrap(), p[1].as_f64().unwrap()))
-        .collect()
+    v.as_array().unwrap().iter().map(|p| Point::new(p[0].as_f64().unwrap(), p[1].as_f64().unwrap())).collect()
 }
 
 struct ExpectedLine {
@@ -110,10 +106,7 @@ fn loose_match(got: &Layout, exp: &[ExpectedRegion], tol: f64) -> (f64, f64) {
     for el in exp.iter().flat_map(|r| r.lines.iter()) {
         total += 1;
         let (a, b, c) = ends(&el.baseline);
-        if let Some(i) = got_lines
-            .iter()
-            .position(|&(x, y, z)| close(a, x) && close(b, y) && close(c, z))
-        {
+        if let Some(i) = got_lines.iter().position(|&(x, y, z)| close(a, x) && close(b, y) && close(c, z)) {
             matched.push(i);
         }
     }
@@ -125,11 +118,7 @@ fn loose_match(got: &Layout, exp: &[ExpectedRegion], tol: f64) -> (f64, f64) {
 fn run_domain(domain: Domain, dir_name: &str) {
     let model = models_dir().join(domain.layout_model());
     if !model.exists() {
-        assert!(
-            std::env::var_os("TUZKA_REQUIRE_MODELS").is_none(),
-            "chybí model {}",
-            model.display()
-        );
+        assert!(std::env::var_os("TUZKA_REQUIRE_MODELS").is_none(), "chybí model {}", model.display());
         eprintln!("přeskakuji {dir_name}: chybí {} (tools/fetch_models.sh)", model.display());
         return;
     }

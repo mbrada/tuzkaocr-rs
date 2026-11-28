@@ -1,10 +1,10 @@
 //! Výřezy řádků a úpravy kontrastu – `_extract_crop`, `stretch_crop`, `_pitch_calibrate`,
 //! `_contrast_stats` a `_contrast_stretch` z upstreamu.
 
+use crate::cv::Mat;
 use crate::cv::color::bgr_to_gray;
 use crate::cv::resize::{Interpolation, resize};
 use crate::cv::warp::{Matrix3, fit_line_l2, get_perspective_transform, matmul3, pad_columns, warp_perspective};
-use crate::cv::Mat;
 use crate::layout::{Point, TextLine};
 use crate::numpy::{self, HistU8};
 
@@ -146,11 +146,7 @@ pub fn contrast_stats(gray: &Mat<u8>, downsample: bool) -> (f64, f64) {
     let size = gray.width * gray.height;
     let hist = if downsample && size > 65536 {
         let step = (size as f64 / 65536.0).sqrt().ceil() as usize;
-        HistU8::new(
-            (0..gray.height)
-                .step_by(step)
-                .flat_map(|y| gray.row(y).iter().step_by(step).copied()),
-        )
+        HistU8::new((0..gray.height).step_by(step).flat_map(|y| gray.row(y).iter().step_by(step).copied()))
     } else {
         HistU8::new(gray.data.iter().copied())
     };

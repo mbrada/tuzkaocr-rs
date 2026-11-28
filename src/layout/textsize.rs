@@ -137,9 +137,8 @@ fn pitch(b: &Mat<u8>) -> f64 {
     let mut acc = vec![0.0f64; hi + 1];
     for i in 0..STRIPS {
         let (c0, c1) = (w * i / STRIPS, w * (i + 1) / STRIPS);
-        let prof: Vec<f64> = (0..h)
-            .map(|y| b.row(y)[c0..c1].iter().map(|&v| u32::from(v)).sum::<u32>() as f64)
-            .collect();
+        let prof: Vec<f64> =
+            (0..h).map(|y| b.row(y)[c0..c1].iter().map(|&v| u32::from(v)).sum::<u32>() as f64).collect();
         let smooth = cv::filter::blur_column_f64(&prof, (hi * 2) | 1);
         let prof: Vec<f64> = prof.iter().zip(&smooth).map(|(p, s)| p - s).collect();
         let sq: Vec<f64> = prof.iter().map(|v| v * v).collect();
@@ -166,8 +165,7 @@ fn pitch(b: &Mat<u8>) -> f64 {
             jmax = i;
         }
     }
-    let peak = (1..seg.len() - 1)
-        .find(|&k| seg[k] >= seg[k - 1] && seg[k] >= seg[k + 1] && seg[k] >= 0.6 * seg[jmax]);
+    let peak = (1..seg.len() - 1).find(|&k| seg[k] >= seg[k - 1] && seg[k] >= seg[k + 1] && seg[k] >= 0.6 * seg[jmax]);
     let j = peak.unwrap_or(jmax);
     let mut off = 0.0;
     if 0 < j && j < seg.len() - 1 {
@@ -205,14 +203,7 @@ pub fn features(g: &Mat<u8>) -> TextSize {
     }
     let (word, word_p25) = if xh.is_finite() { word_heights(&b, xh) } else { (f64::NAN, f64::NAN) };
     let p = pitch(&b);
-    TextSize {
-        scale: s,
-        n_cc: ncc,
-        xh: xh / s,
-        word: word / s,
-        word_p25: word_p25 / s,
-        pitch: p / s,
-    }
+    TextSize { scale: s, n_cc: ncc, xh: xh / s, word: word / s, word_p25: word_p25 / s, pitch: p / s }
 }
 
 /// `combine`: odhad výšky řádku a jeho spolehlivost.

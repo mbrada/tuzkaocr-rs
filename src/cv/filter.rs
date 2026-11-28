@@ -8,9 +8,7 @@ pub fn box_filter_u8(src: &Mat<u8>, kw: usize, kh: usize, border: Border) -> Mat
     assert_eq!(src.channels, 1);
     let (w, h) = (src.width, src.height);
     let (ax, ay) = ((kw / 2) as isize, (kh / 2) as isize);
-    let xmap: Vec<usize> = (0..w + kw - 1)
-        .map(|i| border_interpolate(i as isize - ax, w, border))
-        .collect();
+    let xmap: Vec<usize> = (0..w + kw - 1).map(|i| border_interpolate(i as isize - ax, w, border)).collect();
     // vodorovné součty pro všechny (i okrajové) řádky
     let hsum: Vec<Vec<i32>> = (0..h)
         .map(|y| {
@@ -27,9 +25,7 @@ pub fn box_filter_u8(src: &Mat<u8>, kw: usize, kh: usize, border: Border) -> Mat
         .collect();
     let area = (kw * kh) as i64;
     let mut dst = Mat::new(w, h, 1);
-    let ymap: Vec<usize> = (0..h + kh - 1)
-        .map(|i| border_interpolate(i as isize - ay, h, border))
-        .collect();
+    let ymap: Vec<usize> = (0..h + kh - 1).map(|i| border_interpolate(i as isize - ay, h, border)).collect();
     let mut col = vec![0i64; w];
     for &yy in &ymap[..kh] {
         for (c, &v) in col.iter_mut().zip(&hsum[yy]) {
@@ -68,9 +64,8 @@ pub fn blur_column_f64(src: &[f64], k: usize) -> Vec<f64> {
     let n = src.len();
     assert!(k % 2 == 1 && n > 0);
     let anchor = (k / 2) as isize;
-    let rows: Vec<f64> = (0..n + k - 1)
-        .map(|i| src[border_interpolate(i as isize - anchor, n, Border::Reflect101)])
-        .collect();
+    let rows: Vec<f64> =
+        (0..n + k - 1).map(|i| src[border_interpolate(i as isize - anchor, n, Border::Reflect101)]).collect();
     let scale = 1.0 / k as f64;
     let mut sum = 0.0f64;
     for &v in &rows[..k - 1] {

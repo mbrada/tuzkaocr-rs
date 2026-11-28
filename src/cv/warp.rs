@@ -81,8 +81,7 @@ fn lu_solve<const N: usize>(a: &mut [[f64; N]; N], b: &mut [f64; N]) -> bool {
 /// `cv::invert` matice 3×3 float64 (DECOMP_LU, tj. přes determinant). `None` pro singulární.
 pub fn invert3(m: &Matrix3) -> Option<Matrix3> {
     let s = |y: usize, x: usize| m[y * 3 + x];
-    let det = s(0, 0) * (s(1, 1) * s(2, 2) - s(1, 2) * s(2, 1))
-        - s(0, 1) * (s(1, 0) * s(2, 2) - s(1, 2) * s(2, 0))
+    let det = s(0, 0) * (s(1, 1) * s(2, 2) - s(1, 2) * s(2, 1)) - s(0, 1) * (s(1, 0) * s(2, 2) - s(1, 2) * s(2, 0))
         + s(0, 2) * (s(1, 0) * s(2, 1) - s(1, 1) * s(2, 0));
     if det == 0.0 {
         return None;
@@ -243,10 +242,7 @@ pub fn perspective_transform(points: &[(f64, f64)], m: &Matrix3) -> Vec<(f64, f6
             let w = x.mul_add(m[6], y * m[7]) + m[8];
             if w.abs() > eps {
                 let w = 1.0 / w;
-                (
-                    (x.mul_add(m[0], y * m[1]) + m[2]) * w,
-                    (x.mul_add(m[3], y * m[4]) + m[5]) * w,
-                )
+                ((x.mul_add(m[0], y * m[1]) + m[2]) * w, (x.mul_add(m[3], y * m[4]) + m[5]) * w)
             } else {
                 (0.0, 0.0)
             }

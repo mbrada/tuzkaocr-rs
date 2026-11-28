@@ -52,12 +52,8 @@ pub fn load_npy(path: &Path) -> (Vec<usize>, Npy) {
     let header = std::str::from_utf8(&bytes[start..start + header_len]).expect("hlavička npy");
     assert!(header.contains("'fortran_order': False"), "jen C pořadí");
     let shape_str = header.split("'shape': (").nth(1).and_then(|s| s.split(')').next()).expect("shape");
-    let shape: Vec<usize> = shape_str
-        .split(',')
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| s.parse().expect("rozměr"))
-        .collect();
+    let shape: Vec<usize> =
+        shape_str.split(',').map(str::trim).filter(|s| !s.is_empty()).map(|s| s.parse().expect("rozměr")).collect();
     let data = &bytes[start + header_len..];
     if header.contains("'<f4'") {
         (shape, Npy::F32(data.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect()))

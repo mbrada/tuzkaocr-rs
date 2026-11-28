@@ -213,11 +213,7 @@ pub fn median<T: NpFloat>(a: &mut [T]) -> T {
     assert!(!a.is_empty(), "medián prázdného pole");
     sort_floats(a);
     let n = a.len();
-    if n % 2 == 1 {
-        a[n / 2]
-    } else {
-        (a[n / 2 - 1] + a[n / 2]) / T::from_f64(2.0)
-    }
+    if n % 2 == 1 { a[n / 2] } else { (a[n / 2 - 1] + a[n / 2]) / T::from_f64(2.0) }
 }
 
 /// `numpy.percentile(a, q)` s lineární interpolací (pole se seřadí na místě).
@@ -236,11 +232,7 @@ pub fn percentile<T: NpFloat>(a: &mut [T], q: f64) -> T {
     };
     let (a0, b0) = (a[lo], a[hi]);
     let diff = b0 - a0;
-    if gamma >= 0.5 {
-        b0 - diff * T::from_f64(1.0 - gamma)
-    } else {
-        a0 + diff * T::from_f64(gamma)
-    }
+    if gamma >= 0.5 { b0 - diff * T::from_f64(1.0 - gamma) } else { a0 + diff * T::from_f64(gamma) }
 }
 
 /// Histogram hodnot `uint8` pro opakované `numpy.percentile` bez řazení.
@@ -314,11 +306,7 @@ pub fn quantile<T: NpFloat>(a: &mut [T], q: f64) -> T {
     };
     let (a0, b0) = (a[lo], a[hi]);
     let diff = b0 - a0;
-    if gamma >= 0.5 {
-        b0 - diff * T::from_f64(1.0 - gamma)
-    } else {
-        a0 + diff * T::from_f64(gamma)
-    }
+    if gamma >= 0.5 { b0 - diff * T::from_f64(1.0 - gamma) } else { a0 + diff * T::from_f64(gamma) }
 }
 
 /// Indexy `numpy.linspace(0, n - 1, k).astype(int)`.

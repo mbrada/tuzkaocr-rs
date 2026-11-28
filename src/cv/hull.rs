@@ -12,10 +12,7 @@ pub fn convex_hull(points: &[(f32, f32)]) -> Vec<(f32, f32)> {
     let mut order: Vec<usize> = (0..total).collect();
     order.sort_by(|&a, &b| {
         let (pa, pb) = (points[a], points[b]);
-        pa.0.partial_cmp(&pb.0)
-            .unwrap()
-            .then(pa.1.partial_cmp(&pb.1).unwrap())
-            .then(a.cmp(&b))
+        pa.0.partial_cmp(&pb.0).unwrap().then(pa.1.partial_cmp(&pb.1).unwrap()).then(a.cmp(&b))
     });
     let p = |i: usize| points[order[i]];
     let (mut miny_ind, mut maxy_ind) = (0usize, 0usize);

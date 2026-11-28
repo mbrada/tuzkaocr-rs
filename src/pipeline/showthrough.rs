@@ -112,20 +112,16 @@ pub fn filter_lines(
 ) -> Result<Vec<LineResult>> {
     let mut out = results.to_vec();
     let live_text = |r: &LineResult| !r.text.trim().is_empty();
-    let contrast: Vec<f64> = measure
-        .iter()
-        .zip(results)
-        .map(|(g, r)| if live_text(r) { ink_contrast(g) } else { 0.0 })
-        .collect();
+    let contrast: Vec<f64> =
+        measure.iter().zip(results).map(|(g, r)| if live_text(r) { ink_contrast(g) } else { 0.0 }).collect();
     let mut live: Vec<f64> = contrast.iter().zip(results).filter(|(_, r)| live_text(r)).map(|(&c, _)| c).collect();
     if live.is_empty() {
         return Ok(out);
     }
     let median = numpy::median(&mut live);
 
-    let faint: Vec<usize> = (0..results.len())
-        .filter(|&i| has_alnum(&results[i].text) && contrast[i] < LINE_REL * median)
-        .collect();
+    let faint: Vec<usize> =
+        (0..results.len()).filter(|&i| has_alnum(&results[i].text) && contrast[i] < LINE_REL * median).collect();
     if !faint.is_empty() {
         let flipped: Vec<Mat<u8>> = faint.iter().map(|&i| flip(&grays[i])).collect();
         let reads = recognizer.run_lines_mat(&flipped)?;
@@ -165,7 +161,8 @@ pub fn filter_lines(
         if idx.is_empty() {
             continue;
         }
-        let kept: Vec<_> = out[i].words.iter().enumerate().filter(|(j, _)| !idx.contains(j)).map(|(_, w)| w.clone()).collect();
+        let kept: Vec<_> =
+            out[i].words.iter().enumerate().filter(|(j, _)| !idx.contains(j)).map(|(_, w)| w.clone()).collect();
         let text = kept.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ");
         out[i] = LineResult { text, words: kept, confidence: out[i].confidence };
     }

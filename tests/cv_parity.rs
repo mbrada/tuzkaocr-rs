@@ -11,10 +11,7 @@ use common::{fixtures_dir, load_npy_f32, load_npy_f64, load_png_u8, load_png_u16
 
 fn diff_count(a: &Mat<u8>, b: &Mat<u8>) -> String {
     if (a.width, a.height, a.channels) != (b.width, b.height, b.channels) {
-        return format!(
-            "rozměry {}×{}×{} vs {}×{}×{}",
-            a.width, a.height, a.channels, b.width, b.height, b.channels
-        );
+        return format!("rozměry {}×{}×{} vs {}×{}×{}", a.width, a.height, a.channels, b.width, b.height, b.channels);
     }
     let bad: Vec<usize> = (0..a.data.len()).filter(|&i| a.data[i] != b.data[i]).collect();
     if bad.is_empty() {
@@ -49,7 +46,8 @@ fn opencv_and_numpy_primitives() {
     let mut passed = 0;
     for case in meta["cases"].as_array().unwrap() {
         let op = case["op"].as_str().unwrap();
-        let label = format!("{op} {}", case.get("output").or(case.get("input")).map(|v| v.to_string()).unwrap_or_default());
+        let label =
+            format!("{op} {}", case.get("output").or(case.get("input")).map(|v| v.to_string()).unwrap_or_default());
         let result: String = match op {
             "bgr2gray" => diff_count(&cv::color::bgr_to_gray(&img(&case["input"])), &img(&case["output"])),
             "resize_area" | "resize_linear" => {
@@ -114,7 +112,9 @@ fn opencv_and_numpy_primitives() {
                 let mut msg = String::new();
                 if cc.count != uint(&case["count"]) {
                     msg = format!("počet {} vs {}", cc.count, case["count"]);
-                } else if let Some(i) = (0..expected.data.len()).find(|&i| cc.labels.data[i] != u32::from(expected.data[i])) {
+                } else if let Some(i) =
+                    (0..expected.data.len()).find(|&i| cc.labels.data[i] != u32::from(expected.data[i]))
+                {
                     msg = format!(
                         "štítek na x={} y={}: {} vs {}",
                         i % src.width,
@@ -189,8 +189,7 @@ fn opencv_and_numpy_primitives() {
                     "sin" => numpy::sin_f32,
                     _ => numpy::cos_f32,
                 };
-                let bad: Vec<usize> =
-                    (0..x.len()).filter(|&i| f(x[i]).to_bits() != expected[i].to_bits()).collect();
+                let bad: Vec<usize> = (0..x.len()).filter(|&i| f(x[i]).to_bits() != expected[i].to_bits()).collect();
                 if bad.is_empty() {
                     String::new()
                 } else {
@@ -207,7 +206,12 @@ fn opencv_and_numpy_primitives() {
                 if m.as_slice() != expected.as_slice() {
                     format!("matice {m:?} vs {expected:?}")
                 } else {
-                    let out = cv::warp::warp_perspective(&img(&case["input"]), &m, uint(&case["width"]), uint(&case["height"]));
+                    let out = cv::warp::warp_perspective(
+                        &img(&case["input"]),
+                        &m,
+                        uint(&case["width"]),
+                        uint(&case["height"]),
+                    );
                     diff_count(&out, &img(&case["output"]))
                 }
             }
@@ -246,7 +250,8 @@ fn opencv_and_numpy_primitives() {
             "percentile_u8" => {
                 let mut bad = Vec::new();
                 for (i, set) in case["sets"].as_array().unwrap().iter().enumerate() {
-                    let values: Vec<u8> = set["values"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as u8).collect();
+                    let values: Vec<u8> =
+                        set["values"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as u8).collect();
                     let hist = numpy::HistU8::new(values.iter().copied());
                     for (q, exp) in set["q"].as_array().unwrap().iter().zip(set["out"].as_array().unwrap()) {
                         let got = hist.percentile(num(q));

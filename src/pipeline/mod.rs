@@ -9,9 +9,7 @@ mod crop;
 mod orient;
 mod showthrough;
 
-pub use crop::{
-    LineCrop, TARGET_H, contrast_stats, contrast_stretch, extract_crop, pitch_calibrate, stretch_crop,
-};
+pub use crop::{LineCrop, TARGET_H, contrast_stats, contrast_stretch, extract_crop, pitch_calibrate, stretch_crop};
 pub use orient::{choose_probe_angle, map_blocks_back, probe_score, rotate_point_back, rotate_rect_back};
 pub use showthrough::{filter_lines, ink_contrast};
 
@@ -426,9 +424,7 @@ pub fn prepare_page<'a>(img: &'a Mat<u8>, opts: &PageOptions) -> Result<Prepared
         3 => Cow::Borrowed(img),
         1 => Cow::Owned(gray_to_bgr(img)),
         n => {
-            return Err(Error::InvalidInput(format!(
-                "stránka musí být BGR (3 kanály) nebo šedotónová, má {n} kanálů"
-            )));
+            return Err(Error::InvalidInput(format!("stránka musí být BGR (3 kanály) nebo šedotónová, má {n} kanálů")));
         }
     };
     if !matches!(opts.contrast, Contrast::On | Contrast::Auto) {
@@ -528,7 +524,11 @@ impl PageProcessor {
 
     /// Engine pro doménu z [`DomainRegistry`](crate::domains::DomainRegistry)
     /// (vestavěnou nebo balíček).
-    pub fn for_domain_ref(models_dir: impl AsRef<Path>, domain: DomainRef<'_>, rec_opts: &RecognizerOptions) -> Result<Self> {
+    pub fn for_domain_ref(
+        models_dir: impl AsRef<Path>,
+        domain: DomainRef<'_>,
+        rec_opts: &RecognizerOptions,
+    ) -> Result<Self> {
         match domain {
             DomainRef::Builtin(d) => Self::for_domain_with(models_dir, d, rec_opts),
             DomainRef::Pack(p) => Self::for_pack(models_dir, p, rec_opts),
@@ -717,7 +717,9 @@ impl PageProcessor {
             preprocessing.push(Preprocessing::Rotation { angle });
         }
         match prepared.contrast {
-            Some((low, median)) if median - low > 8.0 => preprocessing.push(Preprocessing::PageContrast { low, median }),
+            Some((low, median)) if median - low > 8.0 => {
+                preprocessing.push(Preprocessing::PageContrast { low, median })
+            }
             _ if opts.contrast == Contrast::Line && !pass.rec.lines.is_empty() => {
                 preprocessing.push(Preprocessing::LineContrast)
             }
@@ -795,16 +797,9 @@ pub fn assemble_blocks(layout: &Layout, lines: &CroppedLines, results: &[LineRes
     by_region
         .into_iter()
         .map(|(ri, lines)| {
-            let polygon = layout
-                .regions
-                .get(ri)
-                .map(|r| &r.polygon)
-                .filter(|p| !p.is_empty())
-                .map(|p| {
-                    p.iter()
-                        .map(|q| (numpy::py_round(q.x * scale) as i32, numpy::py_round(q.y * scale) as i32))
-                        .collect()
-                });
+            let polygon = layout.regions.get(ri).map(|r| &r.polygon).filter(|p| !p.is_empty()).map(|p| {
+                p.iter().map(|q| (numpy::py_round(q.x * scale) as i32, numpy::py_round(q.y * scale) as i32)).collect()
+            });
             Block { lines, polygon, rotation: None }
         })
         .collect()

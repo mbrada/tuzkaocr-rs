@@ -187,7 +187,8 @@ fn role_inputs_and_outputs() {
                     let want: Vec<f32> = feats_exp.iter().map(|&b| f32::from_bits(b)).collect();
                     diff = format!("řádek {bi}/{lj}: příznaky {got:?} vs {want:?}");
                 } else {
-                    let logits: Vec<f32> = e[3].as_array().unwrap().iter().map(|b| f32::from_bits(b.as_u64().unwrap() as u32)).collect();
+                    let logits: Vec<f32> =
+                        e[3].as_array().unwrap().iter().map(|b| f32::from_bits(b.as_u64().unwrap() as u32)).collect();
                     let role = roles_from_logits(&logits, 1)[0];
                     if role != role_name(e[0].as_str().unwrap()) {
                         diff = format!("řádek {bi}/{lj}: role z logitů {role:?} vs {}", e[0]);
@@ -214,7 +215,12 @@ fn role_inputs_and_outputs() {
         if !diff.is_empty() {
             failures.push(format!("{}: {diff}", case.label()));
         }
-        eprintln!("{}: {} řádků{}", case.label(), n_lines, if failures.len() == before && diff.is_empty() { ", přesně" } else { ", rozdíl" });
+        eprintln!(
+            "{}: {} řádků{}",
+            case.label(),
+            n_lines,
+            if failures.len() == before && diff.is_empty() { ", přesně" } else { ", rozdíl" }
+        );
     }
     assert!(roles_seen.len() >= 2, "fixtures pokrývají jen role {roles_seen:?}");
     assert!(failures.is_empty(), "{failures:#?}");
@@ -364,9 +370,9 @@ fn rotated_blocks_diff(page: &Page, v: &Value) -> String {
         return format!("{} bloků vs {}", page.blocks.len(), exp.len());
     }
     for (bi, (b, e)) in page.blocks.iter().zip(exp).enumerate() {
-        let poly = e["polygon"]
-            .as_array()
-            .map(|p| p.iter().map(|q| (q[0].as_i64().unwrap() as i32, q[1].as_i64().unwrap() as i32)).collect::<Vec<_>>());
+        let poly = e["polygon"].as_array().map(|p| {
+            p.iter().map(|q| (q[0].as_i64().unwrap() as i32, q[1].as_i64().unwrap() as i32)).collect::<Vec<_>>()
+        });
         if b.polygon != poly {
             return format!("blok {bi}: obrys {:?} vs {poly:?}", b.polygon);
         }
@@ -454,7 +460,10 @@ fn orientation_inputs_and_mapping() {
     for (name, v) in orientation_cases() {
         let img = rotated_page(&v);
         let size = [img.width as u64, img.height as u64];
-        assert_eq!(size.as_slice(), v["image_size"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap()).collect::<Vec<_>>());
+        assert_eq!(
+            size.as_slice(),
+            v["image_size"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap()).collect::<Vec<_>>()
+        );
         let tensor: Vec<u8> = preprocess_page(&img).unwrap().iter().flat_map(|f| f.to_le_bytes()).collect();
         let mut diff = String::new();
         if u64::from(common::crc32(&tensor)) != v["tensor_crc"].as_u64().unwrap() {
@@ -463,7 +472,8 @@ fn orientation_inputs_and_mapping() {
         let logits: [f32; 4] = f32s(&v["logits"]).try_into().unwrap();
         let pred = tuzka_engine::orientation::prediction_from_logits(&logits);
         if diff.is_empty() && Some(pred.confidence) != v["orientation"]["classifier_confidence"].as_f64() {
-            diff = format!("jistota klasifikátoru {} vs {}", pred.confidence, v["orientation"]["classifier_confidence"]);
+            diff =
+                format!("jistota klasifikátoru {} vs {}", pred.confidence, v["orientation"]["classifier_confidence"]);
         }
         // převod souřadnic: bloky vzpřímené stránky = bloky základního případu pipeline
         if let Some(base) = v["base_case"].as_str()
@@ -551,8 +561,18 @@ fn orientation_pages() {
                 o
             };
             let mut xml_failures = Vec::new();
-            check_xml(&proc.alto(&page, &opts(AltoProfile::Ndk)).unwrap(), &v["alto_ndk"], &format!("orientation/{name}.full.alto_ndk"), &mut xml_failures);
-            check_xml(&proc.page_xml(&page, &opts(AltoProfile::Ndk)).unwrap(), &v["page_xml"], &format!("orientation/{name}.full.page_xml"), &mut xml_failures);
+            check_xml(
+                &proc.alto(&page, &opts(AltoProfile::Ndk)).unwrap(),
+                &v["alto_ndk"],
+                &format!("orientation/{name}.full.alto_ndk"),
+                &mut xml_failures,
+            );
+            check_xml(
+                &proc.page_xml(&page, &opts(AltoProfile::Ndk)).unwrap(),
+                &v["page_xml"],
+                &format!("orientation/{name}.full.page_xml"),
+                &mut xml_failures,
+            );
             if let Some(f) = xml_failures.first() {
                 exact = f.clone();
             }
@@ -569,7 +589,10 @@ fn orientation_pages() {
                 failures.push(format!("{name}: {exact}"));
             }
         } else if page.orientation.angle != want.angle || page.orientation.method != want.method || cer > 0.01 {
-            failures.push(format!("{name}: úhel {} ({:?}) vs {want:?}, CER {cer:.4}", page.orientation.angle, page.orientation.method));
+            failures.push(format!(
+                "{name}: úhel {} ({:?}) vs {want:?}, CER {cer:.4}",
+                page.orientation.angle, page.orientation.method
+            ));
         }
     }
     assert!(failures.is_empty(), "{failures:#?}");
@@ -618,7 +641,8 @@ fn rust_port_label() {
     let ndk = alto::build_alto(&page, &XmlOptions::default(), &sw).unwrap();
     assert!(ndk.contains(&format!("<softwareName>TuzkaOCR ({label})</softwareName>")), "{ndk}");
     assert!(ndk.contains("<softwareVersion>1.11.1</softwareVersion>"));
-    let basic = alto::build_alto(&page, &XmlOptions { profile: AltoProfile::Basic, ..XmlOptions::default() }, &sw).unwrap();
+    let basic =
+        alto::build_alto(&page, &XmlOptions { profile: AltoProfile::Basic, ..XmlOptions::default() }, &sw).unwrap();
     let compact: String = basic.lines().map(str::trim).collect();
     assert!(compact.contains(&format!(
         "<softwareName>rec-E-v7</softwareName><applicationDescription>{label}</applicationDescription>"

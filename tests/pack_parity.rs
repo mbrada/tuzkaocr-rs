@@ -98,7 +98,9 @@ fn settings_json(s: &PackSettings) -> Value {
     if let Some(v) = s.height_scale {
         m.insert("height_scale".into(), json!(v));
     }
-    for (key, v) in [("large_text", s.large_text), ("adaptive_downsample", s.adaptive_downsample), ("showthrough", s.showthrough)] {
+    for (key, v) in
+        [("large_text", s.large_text), ("adaptive_downsample", s.adaptive_downsample), ("showthrough", s.showthrough)]
+    {
         if let Some(v) = v {
             m.insert(key.into(), json!(v));
         }
@@ -149,10 +151,13 @@ fn manifest_cases() {
             (Ok(_), false) => failures.push(format!("{name}: načetl se, upstream hlásí {}", exp["error"])),
             (Err(e), true) => failures.push(format!("{name}: {e}, upstream ho načte")),
         }
-        eprintln!("{name}: {}", match &got {
-            Ok(_) => "načten".to_string(),
-            Err(e) => e.to_string(),
-        });
+        eprintln!(
+            "{name}: {}",
+            match &got {
+                Ok(_) => "načten".to_string(),
+                Err(e) => e.to_string(),
+            }
+        );
         checked += 1;
     }
     assert!(checked >= 60, "chybí případy");
@@ -225,14 +230,18 @@ fn registry() {
             (Err(e), true) => failures.push(format!("{name}: {e}")),
         }
         let check = DomainRegistry::check(&dir, &cache);
-        let got = json!({"errors": check.errors().len(), "default": check.default_name(), "statuses": statuses_json(&check)});
+        let got =
+            json!({"errors": check.errors().len(), "default": check.default_name(), "statuses": statuses_json(&check)});
         if got != sc["check"] {
             failures.push(format!("{name} (kontrola): {got} vs {}", sc["check"]));
         }
-        eprintln!("{name}: {}", match &scan {
-            Ok(r) => format!("výchozí {}", r.default_name()),
-            Err(e) => e.to_string(),
-        });
+        eprintln!(
+            "{name}: {}",
+            match &scan {
+                Ok(r) => format!("výchozí {}", r.default_name()),
+                Err(e) => e.to_string(),
+            }
+        );
     }
     assert!(failures.is_empty(), "{failures:#?}");
 }
@@ -294,7 +303,10 @@ fn pack_settings_and_pages() {
         if got != want {
             failures.push(format!("{name}: nastavení {got} vs {want}"));
         }
-        assert_eq!(pack.software_version(), format!("1.11.1+{}.{}", c["domain_name"].as_str().unwrap(), c["domain_version"].as_str().unwrap()));
+        assert_eq!(
+            pack.software_version(),
+            format!("1.11.1+{}.{}", c["domain_name"].as_str().unwrap(), c["domain_version"].as_str().unwrap())
+        );
         let reg = DomainRegistry::scan_with_cache(dir.parent().unwrap(), &tmp(&format!("page-{name}-cache"))).unwrap();
         assert_eq!(reg.default_name(), case["default_domain"].as_str().unwrap(), "{name}: výchozí doména");
 
@@ -317,7 +329,10 @@ fn pack_settings_and_pages() {
             page_id: o["page_id"].as_str().map(String::from),
             source_file: o["source_file"].as_str().map(String::from),
             dpi: o["dpi"].as_u64().map(|d| d as u32),
-            timestamp: Some(std::time::UNIX_EPOCH + std::time::Duration::new(t[0].as_u64().unwrap(), t[1].as_u64().unwrap() as u32 * 1000)),
+            timestamp: Some(
+                std::time::UNIX_EPOCH
+                    + std::time::Duration::new(t[0].as_u64().unwrap(), t[1].as_u64().unwrap() as u32 * 1000),
+            ),
             ..XmlOptions::default()
         };
         let crc = |xml: String| json!([common::crc32(xml.as_bytes()), xml.len()]);
@@ -326,7 +341,10 @@ fn pack_settings_and_pages() {
         let exact = text == exp_text && alto == case["alto_ndk"] && pxml == case["page_xml"];
         eprintln!("{name}: CER {:.3} %, {}", cer * 100.0, if exact { "přesně" } else { "XML nebo text se liší" });
         if (STRICT && !exact) || cer > 0.01 {
-            failures.push(format!("{name}: CER {cer:.4}, ALTO {alto} vs {}, PAGE {pxml} vs {}", case["alto_ndk"], case["page_xml"]));
+            failures.push(format!(
+                "{name}: CER {cer:.4}, ALTO {alto} vs {}, PAGE {pxml} vs {}",
+                case["alto_ndk"], case["page_xml"]
+            ));
         }
     }
     assert!(failures.is_empty(), "{failures:#?}");

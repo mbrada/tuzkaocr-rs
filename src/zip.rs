@@ -124,7 +124,8 @@ pub(crate) fn read(b: &[u8], entry: &ZipEntry) -> Result<Vec<u8>, String> {
     if u32_at(b, l) != Some(0x0403_4b50) {
         return Err(bad());
     }
-    let start = l + 30 + usize::from(u16_at(b, l + 26).ok_or_else(bad)?) + usize::from(u16_at(b, l + 28).ok_or_else(bad)?);
+    let start =
+        l + 30 + usize::from(u16_at(b, l + 26).ok_or_else(bad)?) + usize::from(u16_at(b, l + 28).ok_or_else(bad)?);
     let len = usize::try_from(entry.compressed_size).map_err(|_| bad())?;
     let raw = b.get(start..start + len).ok_or_else(bad)?;
     let size = usize::try_from(entry.size).map_err(|_| bad())?;

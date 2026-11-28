@@ -39,12 +39,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(
-    model: &PathBuf,
-    vocab: &PathBuf,
-    images: &[PathBuf],
-    json: bool,
-) -> Result<(), Box<dyn std::error::Error>> {
+fn run(model: &PathBuf, vocab: &PathBuf, images: &[PathBuf], json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let rec = Recognizer::from_files(model, vocab, &RecognizerOptions::default())?;
     let crops = images
         .iter()
@@ -64,8 +59,7 @@ fn run(
         .zip(&logits)
         .map(|(path, l)| {
             let r = l.decode(rec.vocab());
-            let (argmax, pmax): (Vec<usize>, Vec<f32>) =
-                (0..l.time).map(|t| argmax_and_pmax(l.row(t))).unzip();
+            let (argmax, pmax): (Vec<usize>, Vec<f32>) = (0..l.time).map(|t| argmax_and_pmax(l.row(t))).unzip();
             serde_json::json!({
                 "image": path.file_name().map(|n| n.to_string_lossy()),
                 "text": r.text,

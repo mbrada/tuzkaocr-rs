@@ -112,7 +112,8 @@ fn parse_npy(d: &[u8]) -> std::result::Result<NpyArray, String> {
         Some(2 | 3) => (u32_at(d, 8).ok_or("krátká hlavička")? as usize, 12),
         _ => return Err("neznámá verze .npy".into()),
     };
-    let header = std::str::from_utf8(d.get(hstart..hstart + hlen).ok_or("krátká hlavička")?).map_err(|_| "hlavička není UTF-8")?;
+    let header = std::str::from_utf8(d.get(hstart..hstart + hlen).ok_or("krátká hlavička")?)
+        .map_err(|_| "hlavička není UTF-8")?;
     let descr = header_value(header, "descr").ok_or("chybí descr")?.trim_matches('\'').to_string();
     if header_value(header, "fortran_order") != Some("False") {
         return Err("pole v pořadí Fortran není podporované".into());

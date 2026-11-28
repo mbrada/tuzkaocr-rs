@@ -36,12 +36,7 @@ pub struct RecognizerOptions {
 
 impl Default for RecognizerOptions {
     fn default() -> Self {
-        Self {
-            threads: 4,
-            workers: 4,
-            max_width: 3400,
-            cpu_mem_arena: true,
-        }
+        Self { threads: 4, workers: 4, max_width: 3400, cpu_mem_arena: true }
     }
 }
 
@@ -64,15 +59,8 @@ impl LineLogits {
 }
 
 enum Kind {
-    Plain {
-        sessions: Vec<Mutex<Session>>,
-        input: String,
-    },
-    PageStyle {
-        sessions: Vec<Mutex<Session>>,
-        style_sessions: Vec<Mutex<Session>>,
-        style_dim: usize,
-    },
+    Plain { sessions: Vec<Mutex<Session>>, input: String },
+    PageStyle { sessions: Vec<Mutex<Session>>, style_sessions: Vec<Mutex<Session>>, style_dim: usize },
 }
 
 pub struct Recognizer {
@@ -92,17 +80,8 @@ impl Recognizer {
         Self::new(model_path, Vocab::from_file(vocab_path)?, opts)
     }
 
-    pub fn new(
-        model_path: impl AsRef<Path>,
-        vocab: Vocab,
-        opts: &RecognizerOptions,
-    ) -> Result<Self> {
-        Self::new_in(
-            &crate::runtime::shared_environment()?,
-            model_path,
-            vocab,
-            opts,
-        )
+    pub fn new(model_path: impl AsRef<Path>, vocab: Vocab, opts: &RecognizerOptions) -> Result<Self> {
+        Self::new_in(&crate::runtime::shared_environment()?, model_path, vocab, opts)
     }
 
     /// Jako [`new`](Self::new), ale v zadaném prostředí ONNX Runtime.
@@ -114,9 +93,8 @@ impl Recognizer {
     ) -> Result<Self> {
         let model_path = model_path.as_ref();
         let workers = opts.workers.max(1);
-        let mut sessions = (0..workers)
-            .map(|_| build_session(env, model_path, opts).map(Mutex::new))
-            .collect::<Result<Vec<_>>>()?;
+        let mut sessions =
+            (0..workers).map(|_| build_session(env, model_path, opts).map(Mutex::new)).collect::<Result<Vec<_>>>()?;
 
         let first = sessions[0].get_mut().expect("nová session");
         let input_names: Vec<&str> = first.inputs().iter().map(|i| i.name()).collect();
@@ -137,12 +115,7 @@ impl Recognizer {
                 .map(|_| build_session(env, &style_path, opts).map(Mutex::new))
                 .collect::<Result<Vec<_>>>()?;
             let style_dim = static_last_dim(style_sessions[0].get_mut().expect("nová session"), 0)
-                .ok_or_else(|| {
-                    model_error(
-                        &style_path,
-                        "model stylu nemá statickou dimenzi výstupu".into(),
-                    )
-                })?;
+                .ok_or_else(|| model_error(&style_path, "model stylu nemá statickou dimenzi výstupu".into()))?;
             let classes = match static_last_dim(first, 0) {
                 Some(c) => c,
                 None => {
@@ -152,11 +125,7 @@ impl Recognizer {
                 }
             };
             validate_class_count(classes, model_path, &vocab)?;
-            Kind::PageStyle {
-                sessions,
-                style_sessions,
-                style_dim,
-            }
+            Kind::PageStyle { sessions, style_sessions, style_dim }
         } else {
             let input = first
                 .inputs()
@@ -175,12 +144,7 @@ impl Recognizer {
             Kind::Plain { sessions, input }
         };
 
-        Ok(Self {
-            vocab,
-            max_width: opts.max_width,
-            kind,
-            model_path: model_path.to_path_buf(),
-        })
+        Ok(Self { vocab, max_width: opts.max_width, kind, model_path: model_path.to_path_buf() })
     }
 
     pub fn vocab(&self) -> &Vocab {
@@ -199,11 +163,7 @@ impl Recognizer {
     /// Rozpozná řádky jedné stránky. U page-style modelu záleží na tom, že jsou předány
     /// všechny řádky stránky najednou – styl se průměruje přes ně.
     pub fn run_lines(&self, crops: &[GrayImage]) -> Result<Vec<LineResult>> {
-        Ok(self
-            .run_lines_logits(crops)?
-            .iter()
-            .map(|l| l.decode(&self.vocab))
-            .collect())
+        Ok(self.run_lines_logits(crops)?.iter().map(|l| l.decode(&self.vocab)).collect())
     }
 
     /// Jako [`run_lines`](Self::run_lines) pro šedotónové výřezy typu [`Mat`] (1 kanál).
@@ -235,23 +195,11 @@ impl Recognizer {
         }
         match &self.kind {
             Kind::Plain { sessions, input } => {
-                let inputs = crops
-                    .iter()
-                    .map(|c| prepare(c, self.max_width, false))
-                    .collect::<Result<Vec<_>>>()?;
-                parallel_map(sessions, &inputs, |session, p| {
-                    run_plain(session, input, &p.data, p.height, p.width)
-                })
+                let inputs = crops.iter().map(|c| prepare(c, self.max_width, false)).collect::<Result<Vec<_>>>()?;
+                parallel_map(sessions, &inputs, |session, p| run_plain(session, input, &p.data, p.height, p.width))
             }
-            Kind::PageStyle {
-                sessions,
-                style_dim,
-                ..
-            } => {
-                let inputs = crops
-                    .iter()
-                    .map(|c| prepare(c, self.max_width, true))
-                    .collect::<Result<Vec<_>>>()?;
+            Kind::PageStyle { sessions, style_dim, .. } => {
+                let inputs = crops.iter().map(|c| prepare(c, self.max_width, true)).collect::<Result<Vec<_>>>()?;
                 let (style, has_style) = match self.page_style_prepared(&inputs)? {
                     Some(style) => (style, 1.0),
                     None => (vec![0f32; *style_dim], 0.0),
@@ -272,20 +220,12 @@ impl Recognizer {
         if !self.is_page_style() {
             return Ok(None);
         }
-        let inputs = crops
-            .iter()
-            .map(|c| prepare(c, self.max_width, true))
-            .collect::<Result<Vec<_>>>()?;
+        let inputs = crops.iter().map(|c| prepare(c, self.max_width, true)).collect::<Result<Vec<_>>>()?;
         self.page_style_prepared(&inputs)
     }
 
     fn page_style_prepared(&self, inputs: &[Prepared]) -> Result<Option<Vec<f32>>> {
-        let Kind::PageStyle {
-            style_sessions,
-            style_dim,
-            ..
-        } = &self.kind
-        else {
+        let Kind::PageStyle { style_sessions, style_dim, .. } = &self.kind else {
             return Ok(None);
         };
         if inputs.len() < 2 {
@@ -324,10 +264,7 @@ fn prepare(crop: &GrayImage, max_width: u32, require_line_height: bool) -> Resul
         return Err(Error::InvalidInput("prázdný výřez řádku".into()));
     }
     if require_line_height && crop.height() != LINE_HEIGHT {
-        return Err(Error::InvalidInput(format!(
-            "výřez řádku musí mít výšku {LINE_HEIGHT} px, má {}",
-            crop.height()
-        )));
+        return Err(Error::InvalidInput(format!("výřez řádku musí mít výšku {LINE_HEIGHT} px, má {}", crop.height())));
     }
     let stride = crop.width() as usize;
     let width = crop.width().min(max_width) as usize;
@@ -335,26 +272,12 @@ fn prepare(crop: &GrayImage, max_width: u32, require_line_height: bool) -> Resul
     let raw = crop.as_raw();
     let mut data = Vec::with_capacity(width * height);
     for y in 0..height {
-        data.extend(
-            raw[y * stride..y * stride + width]
-                .iter()
-                .map(|&v| f32::from(v) / 255.0),
-        );
+        data.extend(raw[y * stride..y * stride + width].iter().map(|&v| f32::from(v) / 255.0));
     }
-    Ok(Prepared {
-        height,
-        width,
-        data,
-    })
+    Ok(Prepared { height, width, data })
 }
 
-fn run_plain(
-    session: &mut Session,
-    input: &str,
-    data: &[f32],
-    height: usize,
-    width: usize,
-) -> Result<LineLogits> {
+fn run_plain(session: &mut Session, input: &str, data: &[f32], height: usize, width: usize) -> Result<LineLogits> {
     let image = TensorRef::from_array_view(([1usize, 1, height, width], data))?;
     let outputs = session.run(ort::inputs![input => image])?;
     extract_logits(&outputs[0])
@@ -371,16 +294,12 @@ fn run_page_style(
     let style = TensorRef::from_array_view(([1usize, style.len()], style))?;
     let has_style = [has_style];
     let has_style = TensorRef::from_array_view(([1usize], &has_style[..]))?;
-    let outputs =
-        session.run(ort::inputs!["image" => image, "style" => style, "has_style" => has_style])?;
+    let outputs = session.run(ort::inputs!["image" => image, "style" => style, "has_style" => has_style])?;
     extract_logits(&outputs[0])
 }
 
 fn run_style(session: &mut Session, p: &Prepared) -> Result<Vec<f32>> {
-    let image = TensorRef::from_array_view((
-        [1usize, 1, LINE_HEIGHT as usize, p.width],
-        p.data.as_slice(),
-    ))?;
+    let image = TensorRef::from_array_view(([1usize, 1, LINE_HEIGHT as usize, p.width], p.data.as_slice()))?;
     let lengths = [p.width.div_ceil(2) as i64];
     let lengths = TensorRef::from_array_view(([1usize], &lengths[..]))?;
     let outputs = session.run(ort::inputs!["image" => image, "lengths" => lengths])?;
@@ -391,16 +310,10 @@ fn run_style(session: &mut Session, p: &Prepared) -> Result<Vec<f32>> {
 fn extract_logits(value: &ort::value::DynValue) -> Result<LineLogits> {
     let (shape, data) = value.try_extract_tensor::<f32>()?;
     if shape.len() != 3 || shape[0] != 1 {
-        return Err(Error::InvalidInput(format!(
-            "neočekávaný tvar logitů {shape:?}"
-        )));
+        return Err(Error::InvalidInput(format!("neočekávaný tvar logitů {shape:?}")));
     }
     let (time, classes) = (shape[1] as usize, shape[2] as usize);
-    Ok(LineLogits {
-        time,
-        classes,
-        data: data[..time * classes].to_vec(),
-    })
+    Ok(LineLogits { time, classes, data: data[..time * classes].to_vec() })
 }
 
 fn build_session(env: &Environment, path: &Path, opts: &RecognizerOptions) -> Result<Session> {
@@ -409,9 +322,7 @@ fn build_session(env: &Environment, path: &Path, opts: &RecognizerOptions) -> Re
 
 fn static_last_dim(session: &Session, output: usize) -> Option<usize> {
     match session.outputs().get(output)?.dtype() {
-        ValueType::Tensor { shape, .. } => {
-            shape.last().copied().filter(|&d| d > 0).map(|d| d as usize)
-        }
+        ValueType::Tensor { shape, .. } => shape.last().copied().filter(|&d| d > 0).map(|d| d as usize),
         _ => None,
     }
 }
@@ -432,10 +343,7 @@ fn validate_class_count(classes: usize, model_path: &Path, vocab: &Vocab) -> Res
 
 /// `rec-I-v2.onnx` → `rec-I-v2.style.onnx` (zachová přípony `.int8` / `.fp32`).
 pub fn style_model_path(model_path: &Path) -> PathBuf {
-    let name = model_path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
+    let name = model_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     for suffix in [".int8.onnx", ".fp32.onnx", ".onnx"] {
         if let Some(stem) = name.strip_suffix(suffix) {
             return model_path.with_file_name(format!("{stem}.style{suffix}"));
@@ -445,10 +353,7 @@ pub fn style_model_path(model_path: &Path) -> PathBuf {
 }
 
 fn model_error(path: &Path, reason: String) -> Error {
-    Error::Model {
-        path: path.to_owned(),
-        reason,
-    }
+    Error::Model { path: path.to_owned(), reason }
 }
 
 /// Zpracuje `items` paralelně; každé vlákno si drží jednu session z poolu a bere si
@@ -484,10 +389,7 @@ where
                 })
             })
             .collect();
-        handles
-            .into_iter()
-            .map(|h| h.join().expect("vlákno rozpoznávače spadlo"))
-            .collect()
+        handles.into_iter().map(|h| h.join().expect("vlákno rozpoznávače spadlo")).collect()
     });
 
     let mut out: Vec<Option<R>> = items.iter().map(|_| None).collect();
@@ -496,10 +398,7 @@ where
             out[i] = Some(r);
         }
     }
-    Ok(out
-        .into_iter()
-        .map(|r| r.expect("každá položka zpracována"))
-        .collect())
+    Ok(out.into_iter().map(|r| r.expect("každá položka zpracována")).collect())
 }
 
 #[cfg(test)]
@@ -508,17 +407,8 @@ mod tests {
 
     #[test]
     fn style_path() {
-        assert_eq!(
-            style_model_path(Path::new("m/rec-I-v2.onnx")),
-            PathBuf::from("m/rec-I-v2.style.onnx")
-        );
-        assert_eq!(
-            style_model_path(Path::new("rec.int8.onnx")),
-            PathBuf::from("rec.style.int8.onnx")
-        );
-        assert_eq!(
-            style_model_path(Path::new("rec.bin")),
-            PathBuf::from("rec.bin.style.onnx")
-        );
+        assert_eq!(style_model_path(Path::new("m/rec-I-v2.onnx")), PathBuf::from("m/rec-I-v2.style.onnx"));
+        assert_eq!(style_model_path(Path::new("rec.int8.onnx")), PathBuf::from("rec.style.int8.onnx"));
+        assert_eq!(style_model_path(Path::new("rec.bin")), PathBuf::from("rec.bin.style.onnx"));
     }
 }

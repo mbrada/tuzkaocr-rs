@@ -63,12 +63,7 @@ fn merge_candidates(mut cands: Vec<TextLine>) -> Vec<TextLine> {
                 let asc = p.heights.0.max(c.heights.0);
                 let desc = p.heights.1.max(c.heights.1);
                 let polygon = baseline_to_polygon(&bl, asc, desc);
-                *out.last_mut().unwrap() = TextLine {
-                    baseline: bl,
-                    polygon,
-                    heights: (asc, desc),
-                    large: false,
-                };
+                *out.last_mut().unwrap() = TextLine { baseline: bl, polygon, heights: (asc, desc), large: false };
                 continue;
             }
         }
@@ -97,9 +92,7 @@ fn ink_extend(gray: &Mat<u8>, cy: f64, asc: f64, x0: f64, x1: f64, lo: f64, hi: 
     if r1 - r0 < 2 {
         return (x0, x1);
     }
-    let band: Vec<f32> = (r0..r1)
-        .flat_map(|y| gray.row(y as usize).iter().map(|&v| f32::from(v)))
-        .collect();
+    let band: Vec<f32> = (r0..r1).flat_map(|y| gray.row(y as usize).iter().map(|&v| f32::from(v))).collect();
     let p5 = f64::from(numpy::percentile(&mut band.clone(), 5.0));
     let p95 = f64::from(numpy::percentile(&mut band.clone(), 95.0));
     let thr = (0.5 * (p5 + p95)) as f32;
@@ -190,7 +183,13 @@ fn coarse_candidates(lines: Vec<TextLine>, med: f64, fine: &[&TextLine]) -> Vec<
     merge_candidates(lines.into_iter().filter(|c| keep(c)).collect())
 }
 
-fn accept(cand: &TextLine, fine: &[&TextLine], med: f64, gray: &Mat<u8>, glyphs: &[Glyph]) -> Option<(f64, f64, Vec<usize>)> {
+fn accept(
+    cand: &TextLine,
+    fine: &[&TextLine],
+    med: f64,
+    gray: &Mat<u8>,
+    glyphs: &[Glyph],
+) -> Option<(f64, f64, Vec<usize>)> {
     let (mut x0, y0, mut x1, y1) = line_box(cand);
     let hc = line_height(cand);
     let cy = geom(cand).2;
@@ -339,11 +338,7 @@ pub fn apply_large_text(
         return Ok(regions);
     }
     let med = numpy::median(&mut fine.iter().map(|ln| line_height(ln)).collect::<Vec<_>>());
-    let mut trig: Vec<f64> = fine
-        .iter()
-        .map(|ln| line_height(ln))
-        .filter(|&h| h >= TRIGGER * med)
-        .collect();
+    let mut trig: Vec<f64> = fine.iter().map(|ln| line_height(ln)).filter(|&h| h >= TRIGGER * med).collect();
     let glyphs = glyphs(gray, &fine, med);
     if trig.is_empty() && glyphs.len() >= GLYPH_MIN {
         trig = glyphs.iter().map(|b| (b.3 - b.1) / GROW).collect();
@@ -366,11 +361,8 @@ pub fn apply_large_text(
 
     let selected = select(cands, &fine, med, gray, &glyphs);
     // řádky, které velký text pohltil, jako (region, řádek)
-    let index: Vec<(usize, usize)> = regions
-        .iter()
-        .enumerate()
-        .flat_map(|(ri, r)| (0..r.lines.len()).map(move |li| (ri, li)))
-        .collect();
+    let index: Vec<(usize, usize)> =
+        regions.iter().enumerate().flat_map(|(ri, r)| (0..r.lines.len()).map(move |li| (ri, li))).collect();
     let mut drop = vec![false; index.len()];
     let mut new_regions = Vec::new();
     for s in &selected {
@@ -381,16 +373,9 @@ pub fn apply_large_text(
         let (asc, desc) = (c.heights.0 * (1.0 + ASC_PAD), c.heights.1 * (1.0 + PAD));
         let hc = line_height(c);
         let bl = clip_baseline(&c.baseline, s.x0 - PAD * hc, s.x1 + PAD * hc);
-        let polygon = baseline_to_polygon(&bl, asc, desc)
-            .into_iter()
-            .map(|p| Point::new(p.x.trunc(), p.y.trunc()))
-            .collect();
-        let ln = TextLine {
-            baseline: bl,
-            polygon,
-            heights: (asc, desc),
-            large: true,
-        };
+        let polygon =
+            baseline_to_polygon(&bl, asc, desc).into_iter().map(|p| Point::new(p.x.trunc(), p.y.trunc())).collect();
+        let ln = TextLine { baseline: bl, polygon, heights: (asc, desc), large: true };
         let polygon = region_hull(std::slice::from_ref(&ln));
         new_regions.push(Region { lines: vec![ln], polygon });
     }

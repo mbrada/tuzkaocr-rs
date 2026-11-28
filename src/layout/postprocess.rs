@@ -1,8 +1,6 @@
 //! Z map detektoru řádky a regiony – port `tuzkaocr/layout/postprocess.py`.
 
-use super::geom::{
-    baseline_to_polygon, line_center_y, line_height, line_x_range, region_hull, resample_baseline,
-};
+use super::geom::{baseline_to_polygon, line_center_y, line_height, line_x_range, region_hull, resample_baseline};
 use super::reading_order;
 use super::{Point, Region, TextLine};
 use crate::cv::{self, Mat};
@@ -106,12 +104,7 @@ pub fn extract_lines(maps: &Mat<f32>) -> Vec<TextLine> {
         let asc = f64::from(numpy::percentile(&mut ascs, 50.0));
         let desc = f64::from(numpy::percentile(&mut descs, 50.0));
         let polygon = baseline_to_polygon(&baseline, asc, desc);
-        lines.push(TextLine {
-            baseline,
-            polygon,
-            heights: (asc, desc),
-            large: false,
-        });
+        lines.push(TextLine { baseline, polygon, heights: (asc, desc), large: false });
     }
     lines
 }
@@ -174,12 +167,7 @@ pub fn merge_line_fragments(lines: Vec<TextLine>, sep: &Mat<f32>) -> Vec<TextLin
         .iter()
         .map(|ln| {
             let (x0, x1) = line_x_range(ln);
-            Item {
-                x0,
-                x1,
-                cy: line_center_y(ln),
-                h: (ln.heights.0 + ln.heights.1).max(1.0),
-            }
+            Item { x0, x1, cy: line_center_y(ln), h: (ln.heights.0 + ln.heights.1).max(1.0) }
         })
         .collect();
     let mut parent: Vec<usize> = (0..n).collect();
@@ -226,10 +214,8 @@ pub fn merge_line_fragments(lines: Vec<TextLine>, sep: &Mat<f32>) -> Vec<TextLin
             out.push(lines[grp[0]].take().expect("řádek použit jednou"));
             continue;
         }
-        let (xs, ys): (Vec<f64>, Vec<f64>) = grp
-            .iter()
-            .flat_map(|&g| lines[g].as_ref().unwrap().baseline.iter().map(|p| (p.x, p.y)))
-            .unzip();
+        let (xs, ys): (Vec<f64>, Vec<f64>) =
+            grp.iter().flat_map(|&g| lines[g].as_ref().unwrap().baseline.iter().map(|p| (p.x, p.y))).unzip();
         let Some(bl) = resample_baseline(&xs, &ys, 10) else {
             // max() vrací první z nejširších
             let mut best = grp[0];
@@ -244,12 +230,7 @@ pub fn merge_line_fragments(lines: Vec<TextLine>, sep: &Mat<f32>) -> Vec<TextLin
         let asc = numpy::mean_f64(grp.iter().map(|&g| lines[g].as_ref().unwrap().heights.0));
         let desc = numpy::mean_f64(grp.iter().map(|&g| lines[g].as_ref().unwrap().heights.1));
         let polygon = baseline_to_polygon(&bl, asc, desc);
-        out.push(TextLine {
-            baseline: bl,
-            polygon,
-            heights: (asc, desc),
-            large: false,
-        });
+        out.push(TextLine { baseline: bl, polygon, heights: (asc, desc), large: false });
     }
     out
 }
@@ -258,10 +239,8 @@ pub fn merge_line_fragments(lines: Vec<TextLine>, sep: &Mat<f32>) -> Vec<TextLin
 fn separator_penalty(baseline: &[Point], shift: f64, x1: f64, x2: f64, sep: &Mat<f32>) -> f64 {
     let (w, h) = (sep.width as i64, sep.height as i64);
     let dy = numpy::py_round(shift);
-    let pts: Vec<(i64, i64)> = baseline
-        .iter()
-        .map(|p| (p.x as i32 as i64, (i64::from(p.y as i32) + dy).clamp(0, h - 1)))
-        .collect();
+    let pts: Vec<(i64, i64)> =
+        baseline.iter().map(|p| (p.x as i32 as i64, (i64::from(p.y as i32) + dy).clamp(0, h - 1))).collect();
     let px_min = pts.iter().map(|p| p.0).min().unwrap();
     let px_max = pts.iter().map(|p| p.0).max().unwrap();
     let py_min = pts.iter().map(|p| p.1).min().unwrap();
@@ -362,10 +341,7 @@ fn cluster_regions(lines: Vec<TextLine>, sep: &Mat<f32>) -> Vec<Vec<TextLine>> {
     }
     let groups = groups_in_order(&mut parent);
     let mut slots: Vec<Option<TextLine>> = sorted.into_iter().map(Some).collect();
-    groups
-        .into_iter()
-        .map(|g| g.into_iter().map(|i| slots[i].take().unwrap()).collect())
-        .collect()
+    groups.into_iter().map(|g| g.into_iter().map(|i| slots[i].take().unwrap()).collect()).collect()
 }
 
 /// `_column_order`: pořadí řádků regionu, který obsahuje víc sloupců (rukopisy).
@@ -674,12 +650,7 @@ pub fn permute(regions: Vec<Region>, order: &[usize]) -> Vec<Region> {
 }
 
 /// `order_page_regions`.
-pub fn order_page_regions(
-    regions: Vec<Region>,
-    sep: &Mat<f32>,
-    gray: Option<&Mat<u8>>,
-    columns: bool,
-) -> Vec<Region> {
+pub fn order_page_regions(regions: Vec<Region>, sep: &Mat<f32>, gray: Option<&Mat<u8>>, columns: bool) -> Vec<Region> {
     if columns {
         return reading_order::order_page(regions, sep, gray);
     }

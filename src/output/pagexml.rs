@@ -75,8 +75,7 @@ fn text_equiv(parent: &mut Element, text: String, conf: Option<f64>) {
 /// `_word_conf`.
 fn word_conf(w: &Word) -> Option<f64> {
     w.conf.or_else(|| {
-        (!w.char_conf.is_empty())
-            .then(|| py::sum(w.char_conf.iter().map(|&c| f64::from(c))) / w.char_conf.len() as f64)
+        (!w.char_conf.is_empty()).then(|| py::sum(w.char_conf.iter().map(|&c| f64::from(c))) / w.char_conf.len() as f64)
     })
 }
 
@@ -87,7 +86,10 @@ fn polygon_points(pts: &[(f64, f64)], page_w: i64, page_h: i64) -> Option<String
 /// PAGE XML stránky jako `build_page_xml` upstreamu. Jazyk se bere z `opts.language`.
 pub fn build_page_xml(page: &Page, opts: &XmlOptions, software: &Software) -> Result<String> {
     if page.width < 1 || page.height < 1 {
-        return Err(Error::InvalidInput(format!("rozměry stránky musí být kladné, jsou {}x{}", page.width, page.height)));
+        return Err(Error::InvalidInput(format!(
+            "rozměry stránky musí být kladné, jsou {}x{}",
+            page.width, page.height
+        )));
     }
     let (page_w, page_h) = (page.width as i64, page.height as i64);
     let mut root = Element::new("PcGts");

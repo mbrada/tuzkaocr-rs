@@ -85,9 +85,10 @@ pub(super) fn block_role(roles: impl Iterator<Item = Option<Role>>) -> Option<Ro
 fn normalize_blocks(page: &Page, page_w: i64, page_h: i64) -> Vec<NBlock<'_>> {
     let mut out = Vec::new();
     for (index, block) in page.blocks.iter().enumerate() {
-        let polygon = block.polygon.as_ref().filter(|p| !p.is_empty()).map(|p| {
-            p.iter().map(|&(x, y)| (i64::from(x).clamp(0, page_w), i64::from(y).clamp(0, page_h))).collect()
-        });
+        let polygon =
+            block.polygon.as_ref().filter(|p| !p.is_empty()).map(|p| {
+                p.iter().map(|&(x, y)| (i64::from(x).clamp(0, page_w), i64::from(y).clamp(0, page_h))).collect()
+            });
         let mut lines = Vec::new();
         for line in &block.lines {
             let words: Vec<NWord> = line
@@ -160,7 +161,8 @@ fn partition_page(blocks: &[NBlock], page_w: i64, page_h: i64) -> (Rect, Vec<usi
     for _ in 0..=blocks.len() {
         let first = body.iter().map(|&i| blocks[i].rect.1).min().expect("neprázdné tělo");
         let last = body.iter().map(|&i| blocks[i].rect.1 + blocks[i].rect.3).max().expect("neprázdné tělo");
-        let mut demoted: Vec<usize> = top.iter().copied().filter(|&i| blocks[i].rect.1 + blocks[i].rect.3 > first).collect();
+        let mut demoted: Vec<usize> =
+            top.iter().copied().filter(|&i| blocks[i].rect.1 + blocks[i].rect.3 > first).collect();
         demoted.extend(bottom.iter().copied().filter(|&i| blocks[i].rect.1 < last));
         if demoted.is_empty() {
             break;
@@ -290,7 +292,9 @@ fn collect_styles(blocks: &[NBlock], dpi: Option<u32>) -> Option<Styles> {
         .iter()
         .rev()
         .enumerate()
-        .map(|(rank, (&bucket, sizes))| (bucket, format!("TS{}", rank + 1), py::sum(sizes.iter().copied()) / sizes.len() as f64))
+        .map(|(rank, (&bucket, sizes))| {
+            (bucket, format!("TS{}", rank + 1), py::sum(sizes.iter().copied()) / sizes.len() as f64)
+        })
         .collect();
     Some(Styles { text, aligns: blocks.iter().map(align_of).collect(), pitches, dpi })
 }
@@ -363,7 +367,12 @@ fn wc_value(conf: f64) -> String {
 }
 
 fn rect_attrs(el: &mut Element, r: Rect) {
-    el.attrs([("HPOS", r.0.to_string()), ("VPOS", r.1.to_string()), ("WIDTH", r.2.to_string()), ("HEIGHT", r.3.to_string())]);
+    el.attrs([
+        ("HPOS", r.0.to_string()),
+        ("VPOS", r.1.to_string()),
+        ("WIDTH", r.2.to_string()),
+        ("HEIGHT", r.3.to_string()),
+    ]);
 }
 
 struct Ids {
@@ -542,7 +551,10 @@ pub fn build_alto(page: &Page, opts: &XmlOptions, software: &Software) -> Result
         return Err(Error::InvalidInput("physical_img_nr musí být kladné".into()));
     }
     if page.width < 1 || page.height < 1 {
-        return Err(Error::InvalidInput(format!("rozměry stránky musí být kladné, jsou {}x{}", page.width, page.height)));
+        return Err(Error::InvalidInput(format!(
+            "rozměry stránky musí být kladné, jsou {}x{}",
+            page.width, page.height
+        )));
     }
     let (page_w, page_h) = (page.width as i64, page.height as i64);
     let language = opts.language.as_deref().filter(|l| !l.is_empty());

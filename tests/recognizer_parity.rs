@@ -74,15 +74,9 @@ fn models_dir() -> Option<PathBuf> {
         return Some(dir);
     }
     if std::env::var_os("TUZKA_REQUIRE_MODELS").is_some() {
-        panic!(
-            "modely nejsou v {} (spusťte tools/fetch_models.sh)",
-            dir.display()
-        );
+        panic!("modely nejsou v {} (spusťte tools/fetch_models.sh)", dir.display());
     }
-    eprintln!(
-        "PŘESKOČENO: modely nejsou v {} (spusťte tools/fetch_models.sh)",
-        dir.display()
-    );
+    eprintln!("PŘESKOČENO: modely nejsou v {} (spusťte tools/fetch_models.sh)", dir.display());
     None
 }
 
@@ -98,26 +92,15 @@ fn check_domain(domain: &str) {
         .filter(|p| p.join("expected.json").is_file())
         .collect();
     pages.sort();
-    assert!(
-        !pages.is_empty(),
-        "žádná referenční data v {}",
-        fixtures.display()
-    );
+    assert!(!pages.is_empty(), "žádná referenční data v {}", fixtures.display());
 
     let mut recognizer: Option<(String, Recognizer)> = None;
     let mut stats = Stats::default();
     for page in &pages {
         let expected: Expected =
-            serde_json::from_str(&std::fs::read_to_string(page.join("expected.json")).unwrap())
-                .unwrap();
-        if recognizer
-            .as_ref()
-            .is_none_or(|(model, _)| *model != expected.ocr_model)
-        {
-            let opts = RecognizerOptions {
-                max_width: expected.max_width,
-                ..Default::default()
-            };
+            serde_json::from_str(&std::fs::read_to_string(page.join("expected.json")).unwrap()).unwrap();
+        if recognizer.as_ref().is_none_or(|(model, _)| *model != expected.ocr_model) {
+            let opts = RecognizerOptions { max_width: expected.max_width, ..Default::default() };
             let vocab = Vocab::from_file(models.join(&expected.vocab)).unwrap();
             let rec = Recognizer::new(models.join(&expected.ocr_model), vocab, &opts).unwrap();
             recognizer = Some((expected.ocr_model.clone(), rec));
@@ -135,10 +118,7 @@ fn check_domain(domain: &str) {
             .collect();
 
         if let Some(exp_style) = &expected.page_style {
-            let style = rec
-                .page_style(&crops)
-                .unwrap()
-                .expect("page-style model má vrátit styl");
+            let style = rec.page_style(&crops).unwrap().expect("page-style model má vrátit styl");
             for (a, b) in style.iter().zip(exp_style) {
                 stats.max_style_diff = stats.max_style_diff.max((a - b).abs());
             }
@@ -151,35 +131,19 @@ fn check_domain(domain: &str) {
             stats.chars += exp.text.chars().count();
             stats.edits += levenshtein(&exp.text, &result.text);
             if result.text != exp.text {
-                let name = format!(
-                    "{}/{}",
-                    page.file_name().unwrap().to_string_lossy(),
-                    exp.image
-                );
-                stats
-                    .text_mismatches
-                    .push((name, exp.text.clone(), result.text.clone()));
+                let name = format!("{}/{}", page.file_name().unwrap().to_string_lossy(), exp.image);
+                stats.text_mismatches.push((name, exp.text.clone(), result.text.clone()));
             }
-            stats.max_conf_diff = stats
-                .max_conf_diff
-                .max((result.confidence - exp.confidence).abs());
+            stats.max_conf_diff = stats.max_conf_diff.max((result.confidence - exp.confidence).abs());
             let words_match = result.words.len() == exp.words.len()
                 && result.words.iter().zip(&exp.words).all(|(a, b)| {
-                    a.text == b.text
-                        && a.t_start == b.t_start
-                        && a.t_end == b.t_end
-                        && a.char_ts == b.char_ts
+                    a.text == b.text && a.t_start == b.t_start && a.t_end == b.t_end && a.char_ts == b.char_ts
                 });
             if !words_match {
                 stats.word_mismatches += 1;
             }
 
-            assert_eq!(
-                logits.time,
-                exp.argmax.len(),
-                "{}: jiný počet časových kroků",
-                exp.image
-            );
+            assert_eq!(logits.time, exp.argmax.len(), "{}: jiný počet časových kroků", exp.image);
             for t in 0..logits.time {
                 let (idx, pmax) = argmax_and_pmax(logits.row(t));
                 stats.steps += 1;
@@ -189,11 +153,7 @@ fn check_domain(domain: &str) {
                 stats.max_pmax_diff = stats.max_pmax_diff.max((pmax - exp.pmax[t]).abs());
             }
         }
-        eprintln!(
-            "{domain}/{}: upstream {}",
-            page.file_name().unwrap().to_string_lossy(),
-            expected.upstream_version
-        );
+        eprintln!("{domain}/{}: upstream {}", page.file_name().unwrap().to_string_lossy(), expected.upstream_version);
     }
 
     let cer = stats.edits as f64 / stats.chars.max(1) as f64;
@@ -217,34 +177,14 @@ fn check_domain(domain: &str) {
     }
 
     if STRICT {
-        assert!(
-            stats.text_mismatches.is_empty(),
-            "{domain}: text nesedí na {} řádcích",
-            stats.text_mismatches.len()
-        );
+        assert!(stats.text_mismatches.is_empty(), "{domain}: text nesedí na {} řádcích", stats.text_mismatches.len());
         assert_eq!(stats.word_mismatches, 0, "{domain}: nesedí hranice slov");
         assert_eq!(stats.argmax_mismatches, 0, "{domain}: nesedí argmax");
-        assert!(
-            stats.max_pmax_diff < STRICT_PROB_TOLERANCE,
-            "{domain}: odchylka pmax {}",
-            stats.max_pmax_diff
-        );
-        assert!(
-            stats.max_style_diff < STRICT_PROB_TOLERANCE,
-            "{domain}: odchylka stylu {}",
-            stats.max_style_diff
-        );
+        assert!(stats.max_pmax_diff < STRICT_PROB_TOLERANCE, "{domain}: odchylka pmax {}", stats.max_pmax_diff);
+        assert!(stats.max_style_diff < STRICT_PROB_TOLERANCE, "{domain}: odchylka stylu {}", stats.max_style_diff);
     } else {
-        assert!(
-            cer <= LOOSE_MAX_CER,
-            "{domain}: CER {:.3} % proti upstreamu",
-            cer * 100.0
-        );
-        assert!(
-            argmax_rate <= LOOSE_MAX_ARGMAX_RATE,
-            "{domain}: jiný argmax v {:.3} % kroků",
-            argmax_rate * 100.0
-        );
+        assert!(cer <= LOOSE_MAX_CER, "{domain}: CER {:.3} % proti upstreamu", cer * 100.0);
+        assert!(argmax_rate <= LOOSE_MAX_ARGMAX_RATE, "{domain}: jiný argmax v {:.3} % kroků", argmax_rate * 100.0);
     }
 }
 
@@ -255,9 +195,7 @@ fn levenshtein(a: &str, b: &str) -> usize {
         let mut diag = row[0];
         row[0] = i + 1;
         for (j, &cb) in b.iter().enumerate() {
-            let next = (diag + usize::from(ca != cb))
-                .min(row[j] + 1)
-                .min(row[j + 1] + 1);
+            let next = (diag + usize::from(ca != cb)).min(row[j] + 1).min(row[j + 1] + 1);
             diag = row[j + 1];
             row[j + 1] = next;
         }

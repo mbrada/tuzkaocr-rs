@@ -20,14 +20,9 @@ struct VocabFile {
 impl Vocab {
     pub fn from_file(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
-        let text = std::fs::read_to_string(path).map_err(|source| Error::Io {
-            path: path.to_owned(),
-            source,
-        })?;
-        let file: VocabFile = serde_json::from_str(&text).map_err(|source| Error::Json {
-            path: path.to_owned(),
-            source,
-        })?;
+        let text = std::fs::read_to_string(path).map_err(|source| Error::Io { path: path.to_owned(), source })?;
+        let file: VocabFile =
+            serde_json::from_str(&text).map_err(|source| Error::Json { path: path.to_owned(), source })?;
         Ok(Self::new(file.characters))
     }
 

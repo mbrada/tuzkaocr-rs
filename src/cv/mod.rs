@@ -31,22 +31,12 @@ impl<T: Copy + Default> Mat<T> {
     }
 
     pub fn filled(width: usize, height: usize, channels: usize, value: T) -> Self {
-        Self {
-            width,
-            height,
-            channels,
-            data: vec![value; width * height * channels],
-        }
+        Self { width, height, channels, data: vec![value; width * height * channels] }
     }
 
     pub fn from_vec(width: usize, height: usize, channels: usize, data: Vec<T>) -> Self {
         assert_eq!(data.len(), width * height * channels, "délka dat neodpovídá rozměrům");
-        Self {
-            width,
-            height,
-            channels,
-            data,
-        }
+        Self { width, height, channels, data }
     }
 
     /// Počet prvků na řádek (`width * channels`).
