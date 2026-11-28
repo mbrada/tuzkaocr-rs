@@ -241,7 +241,12 @@ fn opencv_and_numpy_primitives() {
                         .collect();
                     let exp: Vec<f32> = set["line"].as_array().unwrap().iter().map(|v| num(v) as f32).collect();
                     let got = cv::warp::fit_line_l2(&pts);
-                    if got.as_slice() != exp.as_slice() {
+                    // Úhel přímky jde přes sinf/cosf systémové knihovny jako v OpenCV; reference
+                    // jsou z glibc, knihovna MSVC se může lišit v posledním bitu.
+                    let max_ulps = if cfg!(target_env = "msvc") { 1 } else { 0 };
+                    if got.iter().zip(&exp).any(|(g, e)| (g.to_bits() as i64 - e.to_bits() as i64).abs() > max_ulps)
+                        || got.len() != exp.len()
+                    {
                         bad.push(format!("sada {i} ({} bodů): {got:?} vs {exp:?}", pts.len()));
                     }
                 }

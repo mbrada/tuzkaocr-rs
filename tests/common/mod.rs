@@ -22,7 +22,7 @@ pub fn load_png_u8(path: &Path) -> Mat<u8> {
         other => {
             let rgb = other.to_rgb8();
             let (w, h) = rgb.dimensions();
-            let data = rgb.into_raw().chunks_exact(3).flat_map(|p| [p[2], p[1], p[0]]).collect();
+            let data = rgb.into_raw().as_chunks::<3>().0.iter().flat_map(|p| [p[2], p[1], p[0]]).collect();
             Mat::from_vec(w as usize, h as usize, 3, data)
         }
     }
@@ -56,9 +56,9 @@ pub fn load_npy(path: &Path) -> (Vec<usize>, Npy) {
         shape_str.split(',').map(str::trim).filter(|s| !s.is_empty()).map(|s| s.parse().expect("rozměr")).collect();
     let data = &bytes[start + header_len..];
     if header.contains("'<f4'") {
-        (shape, Npy::F32(data.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect()))
+        (shape, Npy::F32(data.as_chunks::<4>().0.iter().map(|&c| f32::from_le_bytes(c)).collect()))
     } else if header.contains("'<f8'") {
-        (shape, Npy::F64(data.chunks_exact(8).map(|c| f64::from_le_bytes(c.try_into().unwrap())).collect()))
+        (shape, Npy::F64(data.as_chunks::<8>().0.iter().map(|&c| f64::from_le_bytes(c)).collect()))
     } else {
         panic!("nepodporovaný dtype v {}: {header}", path.display());
     }

@@ -28,7 +28,7 @@ impl NpyArray {
 
     pub fn f32s(&self) -> std::result::Result<Vec<f32>, String> {
         self.check(&["<f4"])?;
-        Ok(self.data.chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().expect("4 bajty"))).collect())
+        Ok(self.data.as_chunks::<4>().0.iter().map(|&b| f32::from_le_bytes(b)).collect())
     }
 
     pub fn i8s(&self) -> std::result::Result<Vec<i8>, String> {
@@ -38,7 +38,7 @@ impl NpyArray {
 
     pub fn i64s(&self) -> std::result::Result<Vec<i64>, String> {
         self.check(&["<i8"])?;
-        Ok(self.data.chunks_exact(8).map(|b| i64::from_le_bytes(b.try_into().expect("8 bajtů"))).collect())
+        Ok(self.data.as_chunks::<8>().0.iter().map(|&b| i64::from_le_bytes(b)).collect())
     }
 
     /// Řetězce typu `<U<n>` (UTF-32, doplněné nulami).
@@ -54,8 +54,10 @@ impl NpyArray {
         self.data
             .chunks_exact(width * 4)
             .map(|item| {
-                item.chunks_exact(4)
-                    .map(|b| u32::from_le_bytes(b.try_into().expect("4 bajty")))
+                item.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|&b| u32::from_le_bytes(b))
                     .take_while(|&cp| cp != 0)
                     .map(|cp| char::from_u32(cp).ok_or_else(|| format!("neplatný znak U+{cp:X}")))
                     .collect()

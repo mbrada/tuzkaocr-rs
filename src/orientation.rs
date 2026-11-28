@@ -64,7 +64,7 @@ pub fn preprocess_page(page: &Mat<u8>) -> Result<Vec<f32>> {
     let gray = match page.channels {
         1 => page.clone(),
         3 => {
-            let same = page.data.chunks_exact(3).all(|p| p[0] == p[1] && p[0] == p[2]);
+            let same = page.data.as_chunks::<3>().0.iter().all(|p| p[0] == p[1] && p[0] == p[2]);
             if same {
                 Mat::from_vec(page.width, page.height, 1, page.data.iter().step_by(3).copied().collect())
             } else {

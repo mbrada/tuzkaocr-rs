@@ -36,7 +36,7 @@ pub fn gray_to_bgr(src: &Mat<u8>) -> Mat<u8> {
 pub fn bgr_from_image(img: &image::DynamicImage) -> Mat<u8> {
     let rgb = img.to_rgb8();
     let (w, h) = rgb.dimensions();
-    let data = rgb.into_raw().chunks_exact(3).flat_map(|p| [p[2], p[1], p[0]]).collect();
+    let data = rgb.into_raw().as_chunks::<3>().0.iter().flat_map(|p| [p[2], p[1], p[0]]).collect();
     Mat::from_vec(w as usize, h as usize, 3, data)
 }
 
@@ -64,7 +64,9 @@ pub fn read_bgr(path: impl AsRef<std::path::Path>) -> crate::Result<Mat<u8>> {
         let (w, h) = rgb.dimensions();
         let data = rgb
             .into_raw()
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .flat_map(|p| [(p[2] >> 8) as u8, (p[1] >> 8) as u8, (p[0] >> 8) as u8])
             .collect();
         return Ok(Mat::from_vec(w as usize, h as usize, 3, data));
