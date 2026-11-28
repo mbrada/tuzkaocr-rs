@@ -11,9 +11,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use image::GrayImage;
 use ort::environment::Environment;
-use ort::ep::CPU;
 use ort::session::Session;
-use ort::session::builder::GraphOptimizationLevel;
 use ort::value::{TensorRef, ValueType};
 
 use crate::ctc::{LineResult, greedy_ctc};
@@ -380,15 +378,7 @@ fn extract_logits(value: &ort::value::DynValue) -> Result<LineLogits> {
 }
 
 fn build_session(env: &Environment, path: &Path, opts: &RecognizerOptions) -> Result<Session> {
-    let threads = opts.threads.max(1);
-    Ok(Session::builder(env)?
-        .with_execution_providers([CPU::default()
-            .with_arena_allocator(opts.cpu_mem_arena)
-            .build()])?
-        .with_optimization_level(GraphOptimizationLevel::All)?
-        .with_intra_threads(threads)?
-        .with_inter_threads((threads / 2).max(1))?
-        .commit_from_file(path)?)
+    crate::runtime::build_session(env, path, opts.threads, opts.cpu_mem_arena)
 }
 
 fn static_last_dim(session: &Session, output: usize) -> Option<usize> {
