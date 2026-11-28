@@ -6,6 +6,7 @@
 //! `tools/gen_unicode_tables.py`, protože Rust `char::is_alphabetic()` apod. používá jiné
 //! vlastnosti Unicode (např. římské číslice `Ⅻ` jsou pro Rust písmena, pro Python ne).
 
+#[rustfmt::skip] // generovaný soubor, tools/gen_unicode_tables.py
 mod tables;
 
 fn contains(table: &[(u32, u32)], c: char) -> bool {
