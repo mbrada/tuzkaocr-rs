@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use tuzka_engine::cv::color::bgr_from_image;
-use tuzka_engine::layout::{Domain, Layout, LayoutDetector, Point};
+use tuzka_engine::layout::{Domain, Layout, LayoutDetector, LayoutOptions, Point, ReadingOrder};
 
 const STRICT: bool = cfg!(feature = "load-dynamic");
 
@@ -160,6 +160,43 @@ fn run_domain(domain: Domain, dir_name: &str) {
         }
     }
     assert!(failures.is_empty(), "{dir_name}: {failures:#?}");
+}
+
+/// Volby změněné za běhu dají stejný layout jako detektor, který s nimi vznikl.
+#[test]
+fn options_change_without_reload() {
+    let model = models_dir().join(Domain::Print.layout_model());
+    if !model.exists() {
+        assert!(std::env::var_os("TUZKA_REQUIRE_MODELS").is_none(), "chybí model {}", model.display());
+        return;
+    }
+    // Dva sloupce s mezerou mezi odstavci ve stejné výšce: po sloupcích se čte celý levý
+    // sloupec, základní pořadí sloupce střídá.
+    let page = image::open(common::fixtures_dir().join("pages/synth-dejavu-2col.png")).unwrap().to_rgb8();
+    let (w, h) = page.dimensions();
+    let mut spaced = image::RgbImage::from_pixel(w, h + 60, *page.get_pixel(2, 2));
+    image::imageops::replace(&mut spaced, &image::imageops::crop_imm(&page, 0, 0, w, h / 2).to_image(), 0, 0);
+    let bottom = image::imageops::crop_imm(&page, 0, h / 2, w, h - h / 2).to_image();
+    image::imageops::replace(&mut spaced, &bottom, 0, i64::from(h / 2 + 60));
+    let img = bgr_from_image(&spaced.into());
+    let base = Domain::Print.layout_options();
+    let mut detector = LayoutDetector::from_file(&model, &base).unwrap();
+    let default = detector.detect(&img).unwrap();
+    let variants = [
+        LayoutOptions { reading_order: ReadingOrder::Basic, ..base.clone() },
+        LayoutOptions { line_height: None, ..base.clone() },
+        LayoutOptions { line_height: Some(20.0), large_text: false, column_split: true, ..base.clone() },
+    ];
+    for opts in variants {
+        *detector.options_mut() = opts.clone();
+        let changed = detector.detect(&img).unwrap();
+        assert_ne!(changed, default, "{opts:?}");
+        assert_eq!(changed, LayoutDetector::from_file(&model, &opts).unwrap().detect(&img).unwrap(), "{opts:?}");
+    }
+    detector.options_mut().line_height = Some(2.0);
+    assert!(detector.detect(&img).is_err());
+    *detector.options_mut() = base;
+    assert_eq!(detector.detect(&img).unwrap(), default);
 }
 
 #[test]

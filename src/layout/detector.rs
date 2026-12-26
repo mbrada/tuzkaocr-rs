@@ -30,7 +30,8 @@ const TEXT_HEIGHT_MIN_WIDTH_FRAC: f64 = 0.006;
 const TEXT_HEIGHT_RECHECK: f64 = 5.0 / 3.0;
 
 /// Způsob řazení regionů.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum ReadingOrder {
     /// Pásy podle y, uvnitř podle x (`reading_order="basic"`).
     Basic,
@@ -49,8 +50,20 @@ pub struct LayoutOptions {
     /// Druhý průchod pro velký text (titulky).
     pub large_text: bool,
     /// Cílová výška řádku v mapách pro adaptivní zmenšení stránky (`layout_line_height`);
-    /// `None` = pevné zmenšení 3×.
+    /// `None` nebo 0 = pevné zmenšení 3×, jinak 4–64.
     pub line_height: Option<f64>,
+}
+
+impl LayoutOptions {
+    /// Kontrola rozsahů jako `Config.__post_init__` upstreamu.
+    pub fn validate(&self) -> Result<()> {
+        match self.line_height {
+            Some(v) if v != 0.0 && !(4.0..=64.0).contains(&v) => {
+                Err(Error::InvalidInput("layout_line_height musí být 0 nebo v rozsahu 4–64".into()))
+            }
+            _ => Ok(()),
+        }
+    }
 }
 
 impl Default for LayoutOptions {
@@ -149,6 +162,12 @@ impl LayoutDetector {
 
     pub fn options(&self) -> &LayoutOptions {
         &self.opts
+    }
+
+    /// Volby jdou měnit mezi stránkami bez nového načtení modelu. `threads` a `cpu_mem_arena`
+    /// se používají jen při načtení, jejich pozdější změna nic neudělá.
+    pub fn options_mut(&mut self) -> &mut LayoutOptions {
+        &mut self.opts
     }
 
     /// Soubor modelu, ze kterého se detektor načetl.
@@ -270,6 +289,7 @@ impl LayoutDetector {
 
     /// Detekce s pevným zmenšením (`downsample`); vypíná adaptivní zmenšení i velký text.
     pub fn detect_with(&self, img: &Mat<u8>, downsample: Option<usize>) -> Result<Layout> {
+        self.opts.validate()?;
         if img.channels != 3 {
             return Err(Error::InvalidInput(format!("detektor čeká obraz BGR se 3 kanály, má {}", img.channels)));
         }

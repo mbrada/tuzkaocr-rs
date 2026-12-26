@@ -27,7 +27,7 @@ use crate::cv::warp::{Matrix3, perspective_transform};
 use crate::domains::{DomainPack, DomainRef};
 use crate::error::{Error, Result};
 use crate::lang::{LANG_MODEL, LanguageDetector};
-use crate::layout::{Domain, Layout, LayoutDetector};
+use crate::layout::{Domain, Layout, LayoutDetector, LayoutOptions};
 use crate::numpy;
 use crate::orientation::{CLASS_ANGLES, ORIENTATION_MODEL, OrientationClassifier};
 use crate::output::{Software, XmlOptions};
@@ -571,6 +571,16 @@ impl PageProcessor {
 
     pub fn options_mut(&mut self) -> &mut PageOptions {
         &mut self.options
+    }
+
+    /// Volby detektoru layoutu (pořadí čtení, velký text, zmenšení stránky).
+    pub fn layout_options(&self) -> &LayoutOptions {
+        self.detector.options()
+    }
+
+    /// Volby detektoru layoutu ke změně mezi stránkami; viz [`LayoutDetector::options_mut`].
+    pub fn layout_options_mut(&mut self) -> &mut LayoutOptions {
+        self.detector.options_mut()
     }
 
     /// Údaje o software a modelech pro metadata ALTO a PAGE XML.

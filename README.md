@@ -45,7 +45,9 @@ výřezu, účaří a jistotu, slovo obdélník, jistotu (i po znacích) a u slo
 spojovníkem zvlášť obdélník kmene a spojovníku. `Page` i jeho části jdou serializovat přes
 serde. `PageProcessor::for_domain` načte modely domény z adresáře (`dec-B-*.onnx`,
 `rec-*.onnx`, `vocab.json`) a nastaví vše jako upstream. Kontrast, potlačení prosvítání,
-`height_scale` a další volby jsou v `options_mut()`, vlákna v `for_domain_with`.
+`height_scale` a další volby jsou v `options_mut()`, pořadí čtení, velký text a zmenšení
+stránky pro layout v `layout_options_mut()`, vlákna v `for_domain_with`. Volby jdou měnit mezi
+stránkami bez nového načtení modelů.
 
 `cv::color::read_bgr` načte PNG, JPEG nebo TIFF a otočí ho podle EXIF jako `cv2.imdecode`.
 PNG a TIFF (i 16bitové) dává bitově stejně jako OpenCV. JPEG dekóduje crate `image` jinak než
